@@ -1,0 +1,79 @@
+{
+  "project": {
+    "id": "leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e",
+    "featureId": "leads-only-add-to-parked-when-a-user-chooses-it",
+    "planVersion": 1,
+    "name": "Leads-only Add to Parked when a user chooses it",
+    "health": "at_risk",
+    "healthDetail": "PR #412 correctly stops automatic TIAH Inspection creation, but the deferred request is not persisted for later Add to Parked recovery.",
+    "summary": "Track the decoupled TIAH lead and inspection lifecycle while preserving inactive inspection data until Add to Parked is explicit.",
+    "targetDate": "Under review",
+    "lastSynced": "2026-09-04"
+  },
+  "summary": {
+    "progress": 72,
+    "tasks": { "completed": 13, "total": 18 },
+    "estimate": { "completed": 28, "total": 36, "unit": "points" },
+    "prs": { "merged": 3, "total": 5, "review": 1, "draft": 0 },
+    "blockers": 1,
+    "eta": "Pending PR #412 lifecycle correction"
+  },
+  "phases": [
+    { "name": "Requirements", "status": "done", "detail": "Frozen project plan" },
+    { "name": "Machine plans", "status": "done", "detail": "Repository projections generated" },
+    { "name": "Implementation", "status": "active", "detail": "13/18 tasks" },
+    { "name": "Review", "status": "active", "detail": "PlanForge recovery-gap finding" },
+    { "name": "QA", "status": "blocked", "detail": "Waiting for inactive inspection recovery path" }
+  ],
+  "repositories": [
+    {
+      "id": "leads-service",
+      "name": "leads-service",
+      "role": "Lead intake and appraisal service",
+      "owner": "Leads platform",
+      "health": "at_risk",
+      "status": "review",
+      "progress": 74,
+      "estimate": { "completed": 16, "total": 20, "unit": "points" },
+      "tasks": { "completed": 8, "total": 10 },
+      "prs": { "merged": 2, "total": 3, "review": 1, "draft": 0 },
+      "features": [
+        {
+          "name": "Intake behavior",
+          "tasks": [
+            { "id": "PR-412", "title": "Align Add Lead, TIAH, and Add to Parked behavior", "status": "review", "pr": "#412", "prStatus": "changes_requested" }
+          ]
+        }
+      ],
+      "deviations": ["TIAH inspection creation is deferred, but the request is not persisted for later Add to Parked recovery."],
+      "blockers": ["Persist the inspection request/data as inactive or unlinked until Add to Parked is explicit."]
+    },
+    {
+      "id": "leads-ui",
+      "name": "leads-ui",
+      "role": "Lead and appraisal UI",
+      "owner": "Leads experience",
+      "health": "on_track",
+      "status": "in_progress",
+      "progress": 69,
+      "estimate": { "completed": 12, "total": 16, "unit": "points" },
+      "tasks": { "completed": 5, "total": 8 },
+      "prs": { "merged": 1, "total": 2, "review": 0, "draft": 0 },
+      "features": [],
+      "deviations": [],
+      "blockers": []
+    }
+  ],
+  "deviations": [
+    {
+      "kind": "blocker",
+      "status": "request_changes",
+      "title": "Deferred TIAH inspection has no recovery path",
+      "detail": "Product requires that TIAH Lead creation stop automatically creating an active Inspection, and PR #412 implements that behavior. PlanForge identified the missing lifecycle step: if the request is never persisted, a later Add to Parked action cannot recover it. Tech-lead resolution: save the inspection data without linking it as active, or mark it inactive/deleted, until Add to Parked is explicit.",
+      "evidenceLinks": [
+        { "label": "PR #412", "url": "https://github.com/kar-dmp/leads-service/pull/412" },
+        { "label": "Leads-only Add to Parked project", "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview" }
+      ]
+    }
+  ]
+}

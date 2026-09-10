@@ -1,0 +1,124 @@
+{
+  "project": {
+    "id": "linear-project-f142",
+    "featureId": "F-142",
+    "planVersion": 3,
+    "name": "Unified Checkout",
+    "health": "at_risk",
+    "healthDetail": "API work is behind the plan and one schema dependency is blocking QA.",
+    "summary": "Deliver the checkout flow across web, API, and payments services while preserving one frozen implementation plan.",
+    "targetDate": "Sep 12",
+    "lastSynced": "Aug 28, 2026 at 09:42"
+  },
+  "summary": {
+    "progress": 68,
+    "tasks": { "completed": 15, "total": 26 },
+    "estimate": { "completed": 42, "total": 61, "unit": "points" },
+    "prs": { "merged": 4, "total": 7, "review": 2, "draft": 1 },
+    "blockers": 2,
+    "eta": "Sep 15"
+  },
+  "phases": [
+    { "name": "Requirements", "status": "done", "detail": "Frozen" },
+    { "name": "Machine plans", "status": "done", "detail": "3 repo projections" },
+    { "name": "Implementation", "status": "active", "detail": "15/26 tasks" },
+    { "name": "Review", "status": "", "detail": "4/7 PRs merged" },
+    { "name": "QA", "status": "", "detail": "Waiting on API" }
+  ],
+  "repositories": [
+    {
+      "id": "checkout-web",
+      "name": "checkout-web",
+      "role": "Frontend application",
+      "owner": "Web platform",
+      "health": "on_track",
+      "status": "in_progress",
+      "progress": 80,
+      "estimate": { "completed": 18, "total": 22, "unit": "points" },
+      "tasks": { "completed": 8, "total": 10 },
+      "prs": { "merged": 3, "total": 3, "review": 0, "draft": 0 },
+      "features": [
+        {
+          "name": "Checkout shell",
+          "tasks": [
+            { "id": "WEB-241", "title": "Add payment method selection", "status": "done", "pr": "#412", "prStatus": "merged" },
+            { "id": "WEB-242", "title": "Handle loading and error states", "status": "done", "pr": "#414", "prStatus": "merged" }
+          ]
+        },
+        {
+          "name": "Contract integration",
+          "tasks": [
+            { "id": "WEB-243", "title": "Consume checkout session contract", "status": "in_progress", "pr": "#419", "prStatus": "merged" },
+            { "id": "WEB-244", "title": "Add integration coverage", "status": "todo" }
+          ]
+        }
+      ],
+      "deviations": [],
+      "blockers": []
+    },
+    {
+      "id": "checkout-api",
+      "name": "checkout-api",
+      "role": "API and orchestration",
+      "owner": "Checkout services",
+      "health": "at_risk",
+      "status": "in_progress",
+      "progress": 56,
+      "estimate": { "completed": 14, "total": 25, "unit": "points" },
+      "tasks": { "completed": 5, "total": 9 },
+      "prs": { "merged": 1, "total": 3, "review": 1, "draft": 1 },
+      "features": [
+        {
+          "name": "Session API",
+          "tasks": [
+            { "id": "API-118", "title": "Expose checkout session endpoint", "status": "done", "pr": "#681", "prStatus": "merged" },
+            { "id": "API-119", "title": "Validate payment contract", "status": "review", "pr": "#687", "prStatus": "review" }
+          ]
+        },
+        {
+          "name": "Failure recovery",
+          "tasks": [
+            { "id": "API-120", "title": "Add retry and idempotency handling", "status": "in_progress", "pr": "#690", "prStatus": "draft" },
+            { "id": "API-121", "title": "Publish failure metrics", "status": "todo" }
+          ]
+        }
+      ],
+      "deviations": ["Estimate increased by 5 points after contract review."],
+      "blockers": ["Schema migration approval is still pending."]
+    },
+    {
+      "id": "payments-service",
+      "name": "payments-service",
+      "role": "Payment processing",
+      "owner": "Payments platform",
+      "health": "off_track",
+      "status": "blocked",
+      "progress": 29,
+      "estimate": { "completed": 10, "total": 14, "unit": "points" },
+      "tasks": { "completed": 2, "total": 7 },
+      "prs": { "merged": 0, "total": 1, "review": 1, "draft": 0 },
+      "features": [
+        {
+          "name": "Payment authorization",
+          "tasks": [
+            { "id": "PAY-77", "title": "Map gateway authorization response", "status": "review", "pr": "#93", "prStatus": "changes_requested" },
+            { "id": "PAY-78", "title": "Persist authorization reference", "status": "blocked" }
+          ]
+        },
+        {
+          "name": "Reconciliation",
+          "tasks": [
+            { "id": "PAY-79", "title": "Add reconciliation event", "status": "todo" }
+          ]
+        }
+      ],
+      "deviations": ["PR scope no longer matches the frozen payment boundary."],
+      "blockers": ["Waiting on checkout-api schema migration.", "CI is failing on contract tests."]
+    }
+  ],
+  "deviations": [
+    { "kind": "blocker", "title": "Cross-repository dependency is blocking QA", "detail": "payments-service is waiting on the checkout-api schema migration." },
+    { "kind": "risk", "title": "Estimate variance detected", "detail": "checkout-api increased from 20 to 25 points after contract review." },
+    { "kind": "risk", "title": "PR scope drift", "detail": "One payments PR includes work outside its frozen repository projection." }
+  ]
+}

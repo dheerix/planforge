@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>__TITLE__</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --page-bg: linear-gradient(140deg, #f2f6ff 0%, #f8f9fd 55%, #eef2f8 100%);
+        --surface: rgba(255, 255, 255, 0.96);
+        --surface-strong: #ffffff;
+        --surface-soft: rgba(15, 23, 42, 0.025);
+        --text: #0b1426;
+        --muted: #4a5568;
+        --line: rgba(15, 23, 42, 0.12);
+        --line-strong: rgba(15, 23, 42, 0.2);
+        --accent: #0061ff;
+        --accent-soft: rgba(0, 97, 255, 0.1);
+        --accent-secondary: #00b894;
+        --accent-secondary-soft: rgba(0, 184, 148, 0.1);
+        --warning: #9a3412;
+        --panel: linear-gradient(145deg, rgba(11, 18, 36, 0.04), rgba(99, 102, 241, 0.08));
+        --panel-stroke: rgba(99, 102, 241, 0.22);
+        --shadow: 0 18px 30px rgba(15, 23, 42, 0.08);
+        --font-display: "Sora", "Heebo", "Segoe UI", sans-serif;
+        --font-body: "Heebo", "Inter", "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--page-bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 0.92rem;
+        line-height: 1.48;
+      }
+
+      .shell {
+        width: min(1240px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 26px 0 44px;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background:
+          radial-gradient(circle at top right, rgba(0, 184, 148, 0.12), transparent 28%),
+          linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 255, 0.92));
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: #0b1426;
+        color: #f8fbff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1, h2, h3, p {
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        letter-spacing: -0.03em;
+      }
+
+      h1 {
+        margin-top: 20px;
+        max-width: 11ch;
+        font-size: clamp(2.3rem, 4vw, 3.7rem);
+        line-height: 0.98;
+      }
+
+      .hero-grid {
+        display: grid;
+        gap: 22px;
+        margin-top: 20px;
+      }
+
+      .status-card {
+        border: 1px solid var(--panel-stroke);
+        border-radius: 12px;
+        background: var(--panel);
+        padding: 20px;
+        backdrop-filter: blur(8px);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .tab-button {
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--muted);
+        padding: 11px 17px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+      }
+
+      .tab-button.is-active {
+        border-color: rgba(0, 97, 255, 0.18);
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: 0 10px 20px rgba(0, 97, 255, 0.18);
+      }
+
+      .panel {
+        display: none;
+        margin-top: 20px;
+      }
+
+      .panel.is-active {
+        display: block;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .grid.two {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      }
+
+      .card {
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .card h2,
+      .card h3 {
+        margin-top: 12px;
+        line-height: 1.08;
+      }
+
+      .section-label {
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .story {
+        margin-top: 14px;
+        font-size: 15px;
+        line-height: 1.75;
+      }
+
+      .list {
+        list-style: none;
+        padding: 0;
+        margin: 18px 0 0;
+        display: grid;
+        gap: 12px;
+      }
+
+      .list li {
+        padding: 14px 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(248, 250, 255, 0.98));
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .warning {
+        border-color: rgba(154, 52, 18, 0.14);
+        background: rgba(154, 52, 18, 0.06);
+        color: var(--warning);
+      }
+
+      pre {
+        margin: 0;
+        padding: 16px;
+        overflow-x: auto;
+        border-radius: 12px;
+        background: #09111f;
+        color: #e2e8f0;
+        font-size: 12px;
+        line-height: 1.65;
+        font-family: var(--font-mono);
+      }
+
+      .diagram-surface {
+        margin-top: 16px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background:
+          linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+          radial-gradient(circle at top right, rgba(0, 184, 148, 0.08), transparent 24%),
+          linear-gradient(180deg, rgba(248, 251, 255, 1) 0%, rgba(244, 248, 255, 0.94) 100%);
+        background-size: 24px 24px, 24px 24px, auto, auto;
+        overflow: auto;
+      }
+
+      .diagram-surface svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .diagram-note {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .diagram-source {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.025);
+      }
+
+      .payload-grid {
+        display: grid;
+        gap: 16px;
+        margin-top: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+
+      .payload-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .payload-badge.request {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .payload-badge.response {
+        background: var(--accent-secondary-soft);
+        color: var(--accent-secondary);
+      }
+
+      .diagram-source summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 12px 14px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .diagram-source summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .diagram-fallback {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1px dashed rgba(154, 52, 18, 0.28);
+        background: rgba(154, 52, 18, 0.06);
+        color: var(--warning);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .ticket-stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .estimate-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+
+      .estimate-stat {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(246, 249, 255, 0.98));
+      }
+
+      .estimate-stat-value {
+        margin-top: 12px;
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        line-height: 1;
+      }
+
+      .ticket-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .deviation-stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .deviation-card {
+        border-left: 5px solid var(--accent);
+      }
+
+      .deviation-card.severity-high,
+      .deviation-card.severity-blocker {
+        border-left-color: var(--warning);
+      }
+
+      .deviation-card.severity-medium {
+        border-left-color: #c58a00;
+      }
+
+      .deviation-card.severity-low {
+        border-left-color: var(--accent-secondary);
+      }
+
+      .deviation-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .deviation-section {
+        margin-top: 18px;
+      }
+
+      .deviation-section h3 {
+        margin-top: 0;
+        font-size: 1rem;
+      }
+
+      .deviation-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .deviation-links a {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      @media (min-width: 860px) {
+        .hero-grid {
+          grid-template-columns: 1.2fr 0.8fr;
+          align-items: end;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">PlanForge browser handoff</div>
+            <h1 id="plan-title">Frozen output</h1>
+            <p id="story-summary" class="story muted"></p>
+          </div>
+          <div class="status-card">
+            <p class="section-label">Preview status</p>
+            <h3 id="status-line"></h3>
+            <p id="ticket-count" class="muted" style="margin-top: 12px;"></p>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Frozen output sections">
+        <button class="tab-button is-active" data-panel="doc">Frozen doc</button>
+        <button class="tab-button" data-panel="deviations">Deviations</button>
+        <button class="tab-button" data-panel="diagram">Diagram pack</button>
+        <button class="tab-button" data-panel="estimates">Estimates</button>
+        <button class="tab-button" data-panel="tickets">Tickets</button>
+      </nav>
+
+      <section class="panel is-active" data-panel="doc">
+        <div class="grid two">
+          <article class="card">
+            <p class="section-label">Current-state findings</p>
+            <h2>What the plan already knows</h2>
+            <ul class="list" id="findings-list"></ul>
+          </article>
+          <article class="card">
+            <p class="section-label">Confirmed scope</p>
+            <h2>Included implementation surfaces</h2>
+            <ul class="list" id="scope-list"></ul>
+          </article>
+          <article class="card">
+            <p class="section-label">Exclusions</p>
+            <h2>Out of scope right now</h2>
+            <ul class="list" id="exclusions-list"></ul>
+          </article>
+          <article class="card">
+            <p class="section-label">Implementation decisions</p>
+            <h2>Confirmed direction</h2>
+            <ul class="list" id="decisions-list"></ul>
+          </article>
+        </div>
+
+        <article class="card" style="margin-top: 16px;">
+          <p class="section-label">Question state</p>
+          <h2>Resolved and unresolved questions</h2>
+          <ul class="list" id="questions-list"></ul>
+        </article>
+
+        <article class="card" id="warnings-card" style="margin-top: 16px; display: none;">
+          <p class="section-label">Warnings</p>
+          <h2>What still needs attention</h2>
+          <ul class="list" id="warnings-list"></ul>
+        </article>
+
+        <article class="card" id="execution-plan-card" style="margin-top: 16px; display: none;">
+          <p class="section-label">Execution contract</p>
+          <h2>Machine-readable plan</h2>
+          <p id="execution-plan-summary" class="story muted"></p>
+          <pre id="execution-plan-code" style="margin-top: 16px; overflow-x: auto;"></pre>
+        </article>
+      </section>
+
+      <section class="panel" data-panel="deviations">
+        <article class="card">
+          <p class="section-label">Tech-lead review</p>
+          <h2>Plan-to-repository deviations</h2>
+          <p id="deviation-summary" class="story muted"></p>
+        </article>
+        <div class="deviation-stack" id="deviation-stack" style="margin-top: 16px;"></div>
+      </section>
+
+      <section class="panel" data-panel="diagram">
+        <div class="grid">
+          <article class="card">
+            <p class="section-label">Architecture / context</p>
+            <h2>High-level system view</h2>
+            <div class="diagram-surface" id="architecture-canvas"></div>
+            <p class="diagram-note">Rendered as inline SVG from the frozen architecture flow.</p>
+            <details class="diagram-source">
+              <summary>Mermaid source</summary>
+              <pre id="architecture-code"></pre>
+            </details>
+          </article>
+          <article class="card">
+            <p class="section-label">Sequence</p>
+            <h2>Flow of behavior</h2>
+            <div class="diagram-surface" id="sequence-canvas"></div>
+            <p class="diagram-note">Rendered as inline SVG from the frozen sequence flow.</p>
+            <details class="diagram-source">
+              <summary>Mermaid source</summary>
+              <pre id="sequence-code"></pre>
+            </details>
+          </article>
+          <article class="card">
+            <p class="section-label">Contract / class detail</p>
+            <h2>Shape of the solution</h2>
+            <div class="diagram-surface" id="contract-canvas"></div>
+            <p class="diagram-note">Rendered as inline SVG from the frozen contract and class sketch.</p>
+            <details class="diagram-source">
+              <summary>Mermaid source</summary>
+              <pre id="contract-code"></pre>
+            </details>
+          </article>
+          <div class="payload-grid" id="payload-grid"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="tickets">
+        <article class="card">
+          <p class="section-label">Parent issue</p>
+          <h2 id="parent-title"></h2>
+          <p id="parent-objective" class="story muted"></p>
+          <div class="grid two" style="margin-top: 16px;">
+            <div>
+              <p class="section-label">Touched surfaces</p>
+              <ul class="list" id="parent-touched"></ul>
+            </div>
+            <div>
+              <p class="section-label">Dependencies</p>
+              <ul class="list" id="parent-dependencies"></ul>
+            </div>
+          </div>
+          <div style="margin-top: 16px;">
+            <p class="section-label">Acceptance</p>
+            <ul class="list" id="parent-acceptance"></ul>
+          </div>
+        </article>
+
+        <div class="ticket-stack" id="child-ticket-stack" style="margin-top: 16px;"></div>
+      </section>
+
+      <section class="panel" data-panel="estimates">
+        <div class="estimate-grid" id="estimate-stats"></div>
+
+        <article class="card" style="margin-top: 16px;">
+          <p class="section-label">Estimate summary</p>
+          <h2>Codex estimate outlook</h2>
+          <p id="estimates-summary" class="story muted"></p>
+        </article>
+
+        <article class="card" style="margin-top: 16px;">
+          <p class="section-label">Estimate breakdown</p>
+          <h2>Implementation buckets</h2>
+          <ul class="list" id="estimate-items"></ul>
+        </article>
+
+        <article class="card" id="estimate-notes-card" style="margin-top: 16px; display: none;">
+          <p class="section-label">Estimate notes</p>
+          <h2>Assumptions and caveats</h2>
+          <ul class="list" id="estimate-notes"></ul>
+        </article>
+      </section>
+    </div>
+
+    <script id="planforge-payload" type="application/json">__PAYLOAD__</script>
+    <script>
+      const payload = JSON.parse(document.getElementById("planforge-payload").textContent);
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function safeArray(values) {
+        return Array.isArray(values) ? values : [];
+      }
+
+      function renderExecutionPlan(executionPlan) {
+        if (!executionPlan || typeof executionPlan !== "object") return;
+        document.getElementById("execution-plan-card").style.display = "block";
+        const planId = executionPlan.planId || "unidentified plan";
+        const version = executionPlan.planVersion ? `v${executionPlan.planVersion}` : "unversioned";
+        const repositories = safeArray(executionPlan.repositories).length;
+        document.getElementById("execution-plan-summary").textContent = `${planId} · ${version} · ${repositories} repository projection${repositories === 1 ? "" : "s"}`;
+        document.getElementById("execution-plan-code").textContent = JSON.stringify(executionPlan, null, 2);
+      }
+
+      function renderDeviations(deviations) {
+        const entries = safeArray(deviations);
+        const stack = document.getElementById("deviation-stack");
+        stack.innerHTML = "";
+        document.getElementById("deviation-summary").textContent = entries.length
+          ? `${entries.length} deviation${entries.length === 1 ? "" : "s"} identified during tech-lead review.`
+          : "No plan-to-repository deviations were recorded.";
+
+        for (const deviation of entries) {
+          const card = document.createElement("article");
+          card.className = `card deviation-card severity-${String(deviation.severity || "medium").toLowerCase()}`;
+
+          const header = document.createElement("div");
+          header.className = "ticket-meta";
+          const titleWrap = document.createElement("div");
+          const label = document.createElement("p");
+          label.className = "section-label";
+          label.textContent = deviation.id || "Deviation";
+          const title = document.createElement("h3");
+          title.textContent = deviation.summary || "Unspecified deviation";
+          titleWrap.append(label, title);
+          const status = document.createElement("span");
+          status.className = "chip";
+          status.textContent = String(deviation.status || "open").replaceAll("_", " ");
+          header.append(titleWrap, status);
+          card.appendChild(header);
+
+          const meta = document.createElement("div");
+          meta.className = "deviation-meta";
+          for (const value of [deviation.category, deviation.severity, deviation.owner].filter(Boolean)) {
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            chip.textContent = String(value).replaceAll("_", " ");
+            meta.appendChild(chip);
+          }
+          card.appendChild(meta);
+
+          const sections = [
+            ["Expected", deviation.expected],
+            ["Actual", deviation.actual],
+            ["Impact", deviation.impact],
+            ["Recommended action", deviation.recommendation]
+          ];
+          for (const [heading, value] of sections) {
+            if (!value || (Array.isArray(value) && value.length === 0)) continue;
+            const section = document.createElement("div");
+            section.className = "deviation-section";
+            const sectionHeading = document.createElement("h3");
+            sectionHeading.textContent = heading;
+            section.appendChild(sectionHeading);
+            if (Array.isArray(value)) {
+              const list = document.createElement("ul");
+              list.className = "list";
+              fillListInto(list, value);
+              section.appendChild(list);
+            } else {
+              const text = document.createElement("p");
+              text.className = "story muted";
+              text.textContent = typeof value === "object" ? JSON.stringify(value, null, 2) : String(value);
+              section.appendChild(text);
+            }
+            card.appendChild(section);
+          }
+
+          const links = safeArray(deviation.evidenceLinks);
+          if (links.length) {
+            const section = document.createElement("div");
+            section.className = "deviation-section";
+            const heading = document.createElement("h3");
+            heading.textContent = "Evidence";
+            section.appendChild(heading);
+            const linkRow = document.createElement("div");
+            linkRow.className = "deviation-links";
+            for (const link of links) {
+              const anchor = document.createElement("a");
+              anchor.href = link.url || "#";
+              anchor.target = "_blank";
+              anchor.rel = "noreferrer";
+              anchor.textContent = link.label || link.url || "Evidence";
+              linkRow.appendChild(anchor);
+            }
+            section.appendChild(linkRow);
+            card.appendChild(section);
+          }
+
+          stack.appendChild(card);
+        }
+      }
+
+      function fillListInto(listElement, items) {
+        for (const item of items) {
+          const li = document.createElement("li");
+          li.textContent = typeof item === "object" ? JSON.stringify(item) : String(item);
+          listElement.appendChild(li);
+        }
+      }
+
+      function fillList(id, items, warningMode = false) {
+        const element = document.getElementById(id);
+        element.innerHTML = "";
+
+        for (const item of safeArray(items)) {
+          const li = document.createElement("li");
+          li.textContent = item;
+          if (warningMode) {
+            li.classList.add("warning");
+          }
+          element.appendChild(li);
+        }
+      }
+
+      function asEstimateEntries(estimates) {
+        const value = estimates && typeof estimates === "object" && !Array.isArray(estimates)
+          ? estimates
+          : {};
+
+        if (Array.isArray(value.items)) {
+          return value.items.map((item) => {
+            if (typeof item === "string") {
+              return { label: item, value: "", detail: "" };
+            }
+            return {
+              label: String(item.label || item.name || "Estimate"),
+              value: String(item.value || item.range || item.estimate || ""),
+              detail: String(item.detail || item.notes || "")
+            };
+          });
+        }
+
+        return [];
+      }
+
+      function renderEstimateStats(estimates) {
+        const grid = document.getElementById("estimate-stats");
+        grid.innerHTML = "";
+
+        const buckets = [
+          ["Overall", estimates.summaryValue || estimates.total || estimates.overall],
+          ["Confidence", estimates.confidence],
+          ["Status", estimates.confirmed ? "Confirmed" : "Pending"]
+        ].filter(([, value]) => value);
+
+        for (const [label, value] of buckets) {
+          const card = document.createElement("article");
+          card.className = "estimate-stat";
+
+          const sectionLabel = document.createElement("p");
+          sectionLabel.className = "section-label";
+          sectionLabel.textContent = label;
+
+          const statValue = document.createElement("div");
+          statValue.className = "estimate-stat-value";
+          statValue.textContent = String(value);
+
+          card.append(sectionLabel, statValue);
+          grid.appendChild(card);
+        }
+      }
+
+      function createSvgElement(name, attributes = {}) {
+        const element = document.createElementNS(SVG_NS, name);
+        for (const [key, value] of Object.entries(attributes)) {
+          element.setAttribute(key, String(value));
+        }
+        return element;
+      }
+
+      function appendSvg(parent, name, attributes = {}, textContent = null) {
+        const element = createSvgElement(name, attributes);
+        if (textContent !== null) {
+          element.textContent = textContent;
+        }
+        parent.appendChild(element);
+        return element;
+      }
+
+      function addArrowDefinition(svg, id, color) {
+        let defs = svg.querySelector("defs");
+        if (!defs) {
+          defs = appendSvg(svg, "defs");
+        }
+
+        const marker = appendSvg(defs, "marker", {
+          id,
+          viewBox: "0 0 10 10",
+          refX: "9",
+          refY: "5",
+          markerWidth: "8",
+          markerHeight: "8",
+          orient: "auto-start-reverse"
+        });
+
+        appendSvg(marker, "path", {
+          d: "M 0 0 L 10 5 L 0 10 z",
+          fill: color
+        });
+      }
+
+      function splitLabel(text, maxChars = 20) {
+        const normalized = String(text || "").replace(/\s+/g, " ").trim();
+        if (!normalized) {
+          return [""];
+        }
+
+        const words = normalized.split(" ");
+        const lines = [];
+        let current = "";
+
+        function pushChunk(chunk) {
+          const parts = chunk.match(new RegExp(`.{1,${maxChars}}`, "g")) || [chunk];
+          for (const part of parts) {
+            lines.push(part);
+          }
+        }
+
+        for (const word of words) {
+          if (!current) {
+            if (word.length > maxChars) {
+              pushChunk(word);
+            } else {
+              current = word;
+            }
+            continue;
+          }
+
+          const candidate = `${current} ${word}`;
+          if (candidate.length <= maxChars) {
+            current = candidate;
+            continue;
+          }
+
+          lines.push(current);
+          if (word.length > maxChars) {
+            pushChunk(word);
+            current = "";
+          } else {
+            current = word;
+          }
+        }
+
+        if (current) {
+          lines.push(current);
+        }
+
+        return lines.length > 0 ? lines : [normalized];
+      }
+
+      function estimateBox(label, options = {}) {
+        const lines = splitLabel(label, options.maxChars || 18);
+        const maxLineLength = lines.reduce((max, line) => Math.max(max, line.length), 0);
+        const width = Math.max(options.minWidth || 150, maxLineLength * 7.4 + 34);
+        const height = Math.max(options.minHeight || 76, lines.length * 18 + 34);
+        return { lines, width, height };
+      }
+
+      function centeredRows(items, columns) {
+        const rows = [];
+        for (let index = 0; index < items.length; index += columns) {
+          rows.push(items.slice(index, index + columns));
+        }
+        return rows;
+      }
+
+      function getRectEdgePoint(from, to, rect) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const scale = 1 / Math.max(Math.abs(dx) / (rect.width / 2 || 1), Math.abs(dy) / (rect.height / 2 || 1), 1);
+
+        return {
+          x: from.x + dx * scale,
+          y: from.y + dy * scale
+        };
+      }
+
+      function addWrappedText(svg, x, y, lines, attributes = {}) {
+        const group = appendSvg(svg, "text", {
+          x,
+          y,
+          "font-size": attributes.fontSize || 14,
+          "font-weight": attributes.fontWeight || 600,
+          "text-anchor": attributes.anchor || "middle",
+          fill: attributes.fill || "#0b1426"
+        });
+
+        lines.forEach((line, index) => {
+          const tspan = appendSvg(group, "tspan", {
+            x,
+            dy: index === 0 ? 0 : attributes.lineHeight || 18
+          }, line);
+          if (index === 0 && attributes.baselineShift) {
+            tspan.setAttribute("dy", attributes.baselineShift);
+          }
+        });
+
+        return group;
+      }
+
+      function renderFailure(container, message, source) {
+        container.innerHTML = "";
+        const fallback = document.createElement("div");
+        fallback.className = "diagram-fallback";
+        fallback.textContent = `${message} Source remains available below.`;
+        container.appendChild(fallback);
+
+        if (source) {
+          const code = document.createElement("pre");
+          code.textContent = source;
+          code.style.marginTop = "14px";
+          container.appendChild(code);
+        }
+      }
+
+      function parseArchitectureDiagram(source) {
+        const nodes = [];
+        const edges = [];
+
+        for (const rawLine of String(source || "").split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line || line === "flowchart LR") {
+            continue;
+          }
+
+          const nodeMatch = line.match(/^([A-Za-z0-9_]+)\["(.+)"\]$/);
+          if (nodeMatch) {
+            nodes.push({ id: nodeMatch[1], label: nodeMatch[2] });
+            continue;
+          }
+
+          const edgeMatch = line.match(/^([A-Za-z0-9_]+)\s*-->(?:\|(.+?)\|)?\s*([A-Za-z0-9_]+)$/);
+          if (edgeMatch) {
+            edges.push({
+              source: edgeMatch[1],
+              label: edgeMatch[2] || "",
+              target: edgeMatch[3]
+            });
+          }
+        }
+
+        return { nodes, edges };
+      }
+
+      function renderArchitectureDiagram(source) {
+        const parsed = parseArchitectureDiagram(source);
+        if (parsed.nodes.length === 0) {
+          throw new Error("Architecture diagram is empty.");
+        }
+
+        const cards = parsed.nodes.map((node, index) => ({
+          ...node,
+          ...estimateBox(node.label, { maxChars: 18, minWidth: 170, minHeight: 88 }),
+          accent: index % 3 === 0 ? "#0061ff" : index % 3 === 1 ? "#00b894" : "#355cff"
+        }));
+        const columns = parsed.nodes.length <= 3 ? parsed.nodes.length : parsed.nodes.length <= 6 ? 3 : 4;
+        const rows = centeredRows(cards, Math.max(columns, 1));
+        const colWidth = 240;
+        const rowHeight = 170;
+        const width = Math.max(920, columns * colWidth + 120);
+        const height = Math.max(260, rows.length * rowHeight + 110);
+        const svg = createSvgElement("svg", {
+          viewBox: `0 0 ${width} ${height}`,
+          role: "img",
+          "aria-label": "Architecture diagram"
+        });
+
+        addArrowDefinition(svg, "arch-arrow", "#0061ff");
+
+        appendSvg(svg, "rect", {
+          x: 0,
+          y: 0,
+          width,
+          height,
+          rx: 24,
+          fill: "#f6f9ff"
+        });
+
+        const positions = new Map();
+        rows.forEach((row, rowIndex) => {
+          const rowWidth = (row.length - 1) * colWidth;
+          const startX = width / 2 - rowWidth / 2;
+          row.forEach((node, columnIndex) => {
+            const centerX = startX + columnIndex * colWidth;
+            const centerY = 88 + rowIndex * rowHeight;
+            positions.set(node.id, {
+              x: centerX,
+              y: centerY,
+              width: node.width,
+              height: node.height
+            });
+          });
+        });
+
+        parsed.edges.forEach((edge) => {
+          const sourceBox = positions.get(edge.source);
+          const targetBox = positions.get(edge.target);
+          if (!sourceBox || !targetBox) {
+            return;
+          }
+
+          const start = getRectEdgePoint(
+            { x: sourceBox.x, y: sourceBox.y },
+            { x: targetBox.x, y: targetBox.y },
+            sourceBox
+          );
+          const end = getRectEdgePoint(
+            { x: targetBox.x, y: targetBox.y },
+            { x: sourceBox.x, y: sourceBox.y },
+            targetBox
+          );
+
+          appendSvg(svg, "line", {
+            x1: start.x,
+            y1: start.y,
+            x2: end.x,
+            y2: end.y,
+            stroke: "#0061ff",
+            "stroke-width": 3,
+            "marker-end": "url(#arch-arrow)"
+          });
+
+          if (edge.label) {
+            const midX = (start.x + end.x) / 2;
+            const midY = (start.y + end.y) / 2 - 10;
+            const labelLines = splitLabel(edge.label, 18);
+            const labelWidth = Math.max(92, labelLines.reduce((max, line) => Math.max(max, line.length), 0) * 6.9 + 24);
+            const labelHeight = labelLines.length * 16 + 16;
+            appendSvg(svg, "rect", {
+              x: midX - labelWidth / 2,
+              y: midY - labelHeight / 2,
+              width: labelWidth,
+              height: labelHeight,
+              rx: 12,
+              fill: "#ffffff",
+              stroke: "rgba(15, 23, 42, 0.12)"
+            });
+            addWrappedText(svg, midX, midY - (labelLines.length - 1) * 8, labelLines, {
+              fontSize: 12,
+              fontWeight: 700,
+              fill: "#0b3fb3",
+              lineHeight: 16
+            });
+          }
+        });
+
+        cards.forEach((node) => {
+          const position = positions.get(node.id);
+          appendSvg(svg, "rect", {
+            x: position.x - node.width / 2,
+            y: position.y - node.height / 2,
+            width: node.width,
+            height: node.height,
+            rx: 18,
+            fill: "#ffffff",
+            stroke: "rgba(15, 23, 42, 0.12)"
+          });
+          appendSvg(svg, "rect", {
+            x: position.x - node.width / 2,
+            y: position.y - node.height / 2,
+            width: node.width,
+            height: 10,
+            rx: 18,
+            fill: node.accent
+          });
+          addWrappedText(svg, position.x, position.y - (node.lines.length - 1) * 9, node.lines, {
+            fontSize: 15,
+            fontWeight: 700,
+            lineHeight: 18
+          });
+        });
+
+        return svg;
+      }
+
+      function parseSequenceDiagram(source) {
+        const participants = [];
+        const messages = [];
+
+        for (const rawLine of String(source || "").split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line || line === "sequenceDiagram") {
+            continue;
+          }
+
+          const participantMatch = line.match(/^(participant|actor)\s+([A-Za-z0-9_]+)(?:\s+as\s+(.+))?$/);
+          if (participantMatch) {
+            participants.push({
+              id: participantMatch[2],
+              role: participantMatch[1],
+              label: participantMatch[3] || participantMatch[2]
+            });
+            continue;
+          }
+
+          const messageMatch = line.match(/^([A-Za-z0-9_]+)\s*(-+>>)\s*([A-Za-z0-9_]+):\s*(.+)$/);
+          if (messageMatch) {
+            messages.push({
+              source: messageMatch[1],
+              arrow: messageMatch[2],
+              target: messageMatch[3],
+              label: messageMatch[4]
+            });
+          }
+        }
+
+        return { participants, messages };
+      }
+
+      function renderSequenceDiagram(source) {
+        const parsed = parseSequenceDiagram(source);
+        if (parsed.participants.length === 0) {
+          throw new Error("Sequence diagram has no participants.");
+        }
+
+        const participantCards = parsed.participants.map((participant) => ({
+          ...participant,
+          ...estimateBox(participant.label, { maxChars: 16, minWidth: 130, minHeight: 56 })
+        }));
+        const spacing = 210;
+        const width = Math.max(940, participantCards.length * spacing + 120);
+        let currentY = 138;
+        const messageLayouts = parsed.messages.map((message) => {
+          const lines = splitLabel(message.label, 30);
+          const layout = { ...message, lines, y: currentY };
+          currentY += 56 + Math.max(0, lines.length - 1) * 18;
+          return layout;
+        });
+        const height = Math.max(280, currentY + 54);
+        const svg = createSvgElement("svg", {
+          viewBox: `0 0 ${width} ${height}`,
+          role: "img",
+          "aria-label": "Sequence diagram"
+        });
+
+        addArrowDefinition(svg, "sequence-arrow", "#0061ff");
+        addArrowDefinition(svg, "sequence-muted-arrow", "#4a5568");
+
+        appendSvg(svg, "rect", {
+          x: 0,
+          y: 0,
+          width,
+          height,
+          rx: 24,
+          fill: "#f6f9ff"
+        });
+
+        const xPositions = new Map();
+        const totalSpan = (participantCards.length - 1) * spacing;
+        const startX = width / 2 - totalSpan / 2;
+
+        participantCards.forEach((participant, index) => {
+          const centerX = startX + index * spacing;
+          xPositions.set(participant.id, centerX);
+          appendSvg(svg, "rect", {
+            x: centerX - participant.width / 2,
+            y: 30,
+            width: participant.width,
+            height: participant.height,
+            rx: 18,
+            fill: "#ffffff",
+            stroke: "rgba(15, 23, 42, 0.12)"
+          });
+          appendSvg(svg, "rect", {
+            x: centerX - participant.width / 2,
+            y: 30,
+            width: participant.width,
+            height: 8,
+            rx: 18,
+            fill: participant.role === "actor" ? "#00b894" : "#0061ff"
+          });
+          addWrappedText(svg, centerX, 62 - (participant.lines.length - 1) * 9, participant.lines, {
+            fontSize: 14,
+            fontWeight: 700,
+            lineHeight: 18
+          });
+          appendSvg(svg, "line", {
+            x1: centerX,
+            y1: 94,
+            x2: centerX,
+            y2: height - 26,
+            stroke: "rgba(100, 116, 139, 0.55)",
+            "stroke-width": 2,
+            "stroke-dasharray": "8 8"
+          });
+        });
+
+        messageLayouts.forEach((message) => {
+          const fromX = xPositions.get(message.source);
+          const toX = xPositions.get(message.target);
+          if (fromX === undefined || toX === undefined) {
+            return;
+          }
+
+          const color = message.arrow.startsWith("--") ? "#4a5568" : "#0061ff";
+          const markerId = message.arrow.startsWith("--") ? "sequence-muted-arrow" : "sequence-arrow";
+          appendSvg(svg, "line", {
+            x1: fromX,
+            y1: message.y,
+            x2: toX,
+            y2: message.y,
+            stroke: color,
+            "stroke-width": 3,
+            "stroke-dasharray": message.arrow.startsWith("--") ? "10 8" : "",
+            "marker-end": `url(#${markerId})`
+          });
+
+          const midX = (fromX + toX) / 2;
+          addWrappedText(svg, midX, message.y - 14 - (message.lines.length - 1) * 8, message.lines, {
+            fontSize: 12,
+            fontWeight: 700,
+            fill: color,
+            lineHeight: 16
+          });
+        });
+
+        return svg;
+      }
+
+      function parseClassDiagram(source) {
+        const classes = [];
+        const relations = [];
+        let currentClass = null;
+
+        for (const rawLine of String(source || "").split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line || line === "classDiagram") {
+            continue;
+          }
+
+          const classStartMatch = line.match(/^class\s+([A-Za-z0-9_]+)\s*\{$/);
+          if (classStartMatch) {
+            currentClass = { name: classStartMatch[1], members: [] };
+            classes.push(currentClass);
+            continue;
+          }
+
+          const classSingleLineMatch = line.match(/^class\s+([A-Za-z0-9_]+)$/);
+          if (classSingleLineMatch) {
+            currentClass = null;
+            classes.push({ name: classSingleLineMatch[1], members: [] });
+            continue;
+          }
+
+          if (line === "}") {
+            currentClass = null;
+            continue;
+          }
+
+          if (currentClass && line.startsWith("+")) {
+            currentClass.members.push(line.slice(1));
+            continue;
+          }
+
+          const relationMatch = line.match(/^([A-Za-z0-9_]+)\s*-->\s*([A-Za-z0-9_]+)$/);
+          if (relationMatch) {
+            relations.push({
+              source: relationMatch[1],
+              target: relationMatch[2]
+            });
+          }
+        }
+
+        return { classes, relations };
+      }
+
+      function renderClassDiagram(source) {
+        const parsed = parseClassDiagram(source);
+        if (parsed.classes.length === 0) {
+          throw new Error("Contract diagram has no classes.");
+        }
+
+        const cards = parsed.classes.map((entry, index) => {
+          const title = estimateBox(entry.name, { maxChars: 20, minWidth: 170, minHeight: 40 });
+          const memberLines = entry.members.length > 0 ? entry.members.map((member) => splitLabel(member, 24)) : [["planned"]];
+          const maxMemberLineLength = memberLines.reduce(
+            (max, lines) => Math.max(max, ...lines.map((line) => line.length)),
+            0
+          );
+          const width = Math.max(title.width, maxMemberLineLength * 7 + 38, 180);
+          const memberLineCount = memberLines.reduce((sum, lines) => sum + lines.length, 0);
+          const height = 66 + memberLineCount * 18 + 20;
+          return {
+            ...entry,
+            width,
+            height,
+            titleLines: title.lines,
+            memberLines,
+            accent: index % 2 === 0 ? "#00b894" : "#0061ff"
+          };
+        });
+
+        const columns = parsed.classes.length <= 2 ? parsed.classes.length : 3;
+        const rows = centeredRows(cards, Math.max(columns, 1));
+        const colWidth = 260;
+        const width = Math.max(940, columns * colWidth + 140);
+        let totalHeight = 70;
+        const rowHeights = rows.map((row) => Math.max(...row.map((card) => card.height)) + 70);
+        const rowStarts = rowHeights.map((_, index) => rowHeights.slice(0, index).reduce((sum, value) => sum + value, 0));
+        totalHeight += rowHeights.reduce((sum, value) => sum + value, 0);
+        const height = Math.max(280, totalHeight);
+        const svg = createSvgElement("svg", {
+          viewBox: `0 0 ${width} ${height}`,
+          role: "img",
+          "aria-label": "Contract diagram"
+        });
+
+        addArrowDefinition(svg, "class-arrow", "#00b894");
+
+        appendSvg(svg, "rect", {
+          x: 0,
+          y: 0,
+          width,
+          height,
+          rx: 24,
+          fill: "#f6f9ff"
+        });
+
+        const positions = new Map();
+        rows.forEach((row, rowIndex) => {
+          const rowWidth = (row.length - 1) * colWidth;
+          const startX = width / 2 - rowWidth / 2;
+          const baseY = 56 + rowStarts[rowIndex];
+          row.forEach((card, columnIndex) => {
+            positions.set(card.name, {
+              x: startX + columnIndex * colWidth,
+              y: baseY + card.height / 2,
+              width: card.width,
+              height: card.height
+            });
+          });
+        });
+
+        parsed.relations.forEach((relation) => {
+          const sourceBox = positions.get(relation.source);
+          const targetBox = positions.get(relation.target);
+          if (!sourceBox || !targetBox) {
+            return;
+          }
+
+          const start = getRectEdgePoint(
+            { x: sourceBox.x, y: sourceBox.y },
+            { x: targetBox.x, y: targetBox.y },
+            sourceBox
+          );
+          const end = getRectEdgePoint(
+            { x: targetBox.x, y: targetBox.y },
+            { x: sourceBox.x, y: sourceBox.y },
+            targetBox
+          );
+
+          appendSvg(svg, "line", {
+            x1: start.x,
+            y1: start.y,
+            x2: end.x,
+            y2: end.y,
+            stroke: "#00b894",
+            "stroke-width": 3,
+            "marker-end": "url(#class-arrow)"
+          });
+        });
+
+        cards.forEach((card) => {
+          const position = positions.get(card.name);
+          appendSvg(svg, "rect", {
+            x: position.x - card.width / 2,
+            y: position.y - card.height / 2,
+            width: card.width,
+            height: card.height,
+            rx: 18,
+            fill: "#ffffff",
+            stroke: "rgba(15, 23, 42, 0.14)"
+          });
+          appendSvg(svg, "rect", {
+            x: position.x - card.width / 2,
+            y: position.y - card.height / 2,
+            width: card.width,
+            height: 52,
+            rx: 18,
+            fill: card.accent
+          });
+          addWrappedText(svg, position.x, position.y - card.height / 2 + 30 - (card.titleLines.length - 1) * 8, card.titleLines, {
+            fontSize: 15,
+            fontWeight: 700,
+            fill: "#ffffff",
+            lineHeight: 16
+          });
+          appendSvg(svg, "line", {
+            x1: position.x - card.width / 2,
+            y1: position.y - card.height / 2 + 52,
+            x2: position.x + card.width / 2,
+            y2: position.y - card.height / 2 + 52,
+            stroke: "rgba(15, 23, 42, 0.12)",
+            "stroke-width": 1.5
+          });
+
+          let textY = position.y - card.height / 2 + 78;
+          card.memberLines.forEach((lines, groupIndex) => {
+            const bullet = appendSvg(svg, "circle", {
+              cx: position.x - card.width / 2 + 18,
+              cy: textY - 4,
+              r: 4,
+              fill: groupIndex % 2 === 0 ? "#0061ff" : "#00b894"
+            });
+            void bullet;
+
+            addWrappedText(svg, position.x - card.width / 2 + 34, textY - (lines.length - 1) * 8, lines, {
+              fontSize: 13,
+              fontWeight: 600,
+              fill: "#0b1426",
+              anchor: "start",
+              lineHeight: 16
+            });
+            textY += lines.length * 18 + 10;
+          });
+        });
+
+        return svg;
+      }
+
+      function mountDiagram(containerId, sourceId, renderer) {
+        const container = document.getElementById(containerId);
+        const codeElement = document.getElementById(sourceId);
+        const source = codeElement.textContent;
+
+        try {
+          const svg = renderer(source);
+          container.innerHTML = "";
+          container.appendChild(svg);
+        } catch (error) {
+          renderFailure(container, error instanceof Error ? error.message : "Unable to render diagram.", source);
+        }
+      }
+
+      function renderPayloadCards(payloads) {
+        const grid = document.getElementById("payload-grid");
+        grid.innerHTML = "";
+
+        for (const payloadEntry of safeArray(payloads)) {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const header = document.createElement("div");
+          header.className = "ticket-meta";
+
+          const titleWrap = document.createElement("div");
+          const eyebrow = document.createElement("p");
+          eyebrow.className = "section-label";
+          eyebrow.textContent = "Payload representation";
+          const title = document.createElement("h3");
+          title.textContent = payloadEntry.title;
+          title.style.marginTop = "12px";
+          titleWrap.append(eyebrow, title);
+
+          const badge = document.createElement("span");
+          badge.className = `payload-badge ${payloadEntry.kind || "request"}`;
+          badge.textContent = "JSON";
+
+          header.append(titleWrap, badge);
+          card.appendChild(header);
+
+          const pre = document.createElement("pre");
+          const code = document.createElement("code");
+          code.textContent = payloadEntry.body;
+          pre.appendChild(code);
+          card.appendChild(pre);
+
+          grid.appendChild(card);
+        }
+      }
+
+      document.getElementById("plan-title").textContent = payload.planName;
+      document.getElementById("story-summary").textContent = payload.storySummary;
+      document.getElementById("status-line").textContent = String(payload.status || "").replaceAll("_", " ");
+      document.getElementById("ticket-count").textContent = `${safeArray(payload.childTickets).length} child tickets drafted`;
+
+      fillList("findings-list", payload.currentStateFindings);
+      fillList("scope-list", payload.confirmedScope);
+      fillList("exclusions-list", payload.exclusions);
+      fillList("decisions-list", payload.implementationDecisions);
+      fillList("questions-list", payload.questionState);
+      renderExecutionPlan(payload.executionPlan);
+      renderDeviations(payload.deviations);
+
+      const estimates = payload.estimates && typeof payload.estimates === "object" ? payload.estimates : {};
+      document.getElementById("estimates-summary").textContent = String(
+        estimates.summary || "No Codex estimate summary captured yet."
+      );
+      renderEstimateStats(estimates);
+      fillList(
+        "estimate-items",
+        asEstimateEntries(estimates).length
+          ? asEstimateEntries(estimates).map((entry) =>
+              [entry.label, entry.value, entry.detail].filter(Boolean).join(": ")
+            )
+          : ["No estimate breakdown captured yet."]
+      );
+
+      if (safeArray(estimates.notes).length > 0) {
+        document.getElementById("estimate-notes-card").style.display = "block";
+        fillList("estimate-notes", estimates.notes);
+      }
+
+      if (safeArray(payload.warnings).length > 0) {
+        document.getElementById("warnings-card").style.display = "block";
+        fillList("warnings-list", payload.warnings, true);
+      }
+
+      document.getElementById("architecture-code").textContent = payload.diagrams.architecture;
+      document.getElementById("sequence-code").textContent = payload.diagrams.sequence;
+      document.getElementById("contract-code").textContent = payload.diagrams.contract;
+
+      mountDiagram("architecture-canvas", "architecture-code", renderArchitectureDiagram);
+      mountDiagram("sequence-canvas", "sequence-code", renderSequenceDiagram);
+      mountDiagram("contract-canvas", "contract-code", renderClassDiagram);
+      renderPayloadCards(payload.restPayloads);
+
+      document.getElementById("parent-title").textContent = payload.parentTicket.title;
+      document.getElementById("parent-objective").textContent = payload.parentTicket.objective;
+      fillList("parent-touched", safeArray(payload.parentTicket.touchedSurfaces).length ? payload.parentTicket.touchedSurfaces : ["No explicit touched surfaces captured yet."]);
+      fillList("parent-dependencies", safeArray(payload.parentTicket.dependencies).length ? payload.parentTicket.dependencies : ["No child-ticket dependencies recorded yet."]);
+      fillList("parent-acceptance", payload.parentTicket.acceptanceCriteria);
+
+      const ticketStack = document.getElementById("child-ticket-stack");
+      for (const ticket of safeArray(payload.childTickets)) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const meta = document.createElement("div");
+        meta.className = "ticket-meta";
+
+        const titleWrap = document.createElement("div");
+        const sectionLabel = document.createElement("p");
+        sectionLabel.className = "section-label";
+        sectionLabel.textContent = String(ticket.category || "general").replaceAll("_", " ");
+        const title = document.createElement("h3");
+        title.textContent = ticket.title;
+        title.style.marginTop = "10px";
+        titleWrap.append(sectionLabel, title);
+
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = `${safeArray(ticket.touchedSurfaces).length} surfaces`;
+        meta.append(titleWrap, chip);
+
+        const why = document.createElement("p");
+        why.className = "story muted";
+        why.textContent = ticket.why;
+
+        const slice = document.createElement("p");
+        slice.textContent = ticket.implementationSlice;
+        slice.style.marginTop = "14px";
+        slice.style.padding = "14px";
+        slice.style.border = "1px solid var(--line)";
+        slice.style.borderRadius = "14px";
+        slice.style.background = "var(--surface-strong)";
+
+        card.append(meta, why, slice);
+
+        const sections = [
+          ["Touched surfaces", safeArray(ticket.touchedSurfaces).length ? ticket.touchedSurfaces : ["No specific surfaces listed."]],
+          ["Dependencies", safeArray(ticket.dependencies).length ? ticket.dependencies : ["No explicit dependencies."]],
+          ["Acceptance criteria", safeArray(ticket.acceptanceCriteria)],
+          ["Non-goals", safeArray(ticket.nonGoals).length ? ticket.nonGoals : ["No extra non-goals recorded."]]
+        ];
+
+        for (const [label, items] of sections) {
+          const wrapper = document.createElement("div");
+          wrapper.style.marginTop = "16px";
+          const heading = document.createElement("p");
+          heading.className = "section-label";
+          heading.textContent = label;
+          const list = document.createElement("ul");
+          list.className = "list";
+          for (const item of items) {
+            const li = document.createElement("li");
+            li.textContent = item;
+            list.appendChild(li);
+          }
+          wrapper.append(heading, list);
+          card.appendChild(wrapper);
+        }
+
+        ticketStack.appendChild(card);
+      }
+
+      const buttons = Array.from(document.querySelectorAll(".tab-button"));
+      const panels = Array.from(document.querySelectorAll(".panel"));
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          const panelName = button.getAttribute("data-panel");
+          for (const candidate of buttons) {
+            candidate.classList.toggle("is-active", candidate === button);
+          }
+          for (const panel of panels) {
+            panel.classList.toggle("is-active", panel.getAttribute("data-panel") === panelName);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leads // Parked appraisal signal clarity - PlanForge</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #102033;
+        --muted: #64748b;
+        --line: #d7e0ea;
+        --line-strong: #aebdcd;
+        --canvas: #f1f4f7;
+        --surface: #ffffff;
+        --surface-soft: #f7fafc;
+        --navy: #102033;
+        --blue: #1769e0;
+        --blue-soft: #e7f0ff;
+        --green: #098b6b;
+        --green-soft: #e4f6f0;
+        --amber: #b7791f;
+        --amber-soft: #fff4d8;
+        --red: #c2413c;
+        --red-soft: #ffebe8;
+        --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 22px rgba(15, 23, 42, 0.04);
+        --display: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --body: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --mono: "SFMono-Regular", Consolas, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        background: var(--canvas);
+        font-family: var(--body);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      button, a { font: inherit; }
+      a { color: inherit; }
+      .shell { width: min(1440px, calc(100% - 42px)); margin: 0 auto; padding: 24px 0 48px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 7px; background: var(--navy); color: #fff; font-family: var(--display); font-weight: 800; }
+      .brand-name { font-family: var(--display); font-weight: 800; letter-spacing: -0.04em; }
+      .brand-subtitle { color: var(--muted); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+      .snapshot { color: var(--muted); font-size: 12px; text-align: right; }
+
+      .hero { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+      .hero-main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr); gap: 28px; padding: 30px 32px 26px; background: #fff; }
+      .eyebrow { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+      h1, h2, h3, p { margin: 0; }
+      h1, h2, h3 { font-family: var(--display); letter-spacing: -0.045em; }
+      h1 { max-width: none; margin-top: 12px; font-size: clamp(2rem, 4vw, 3.8rem); line-height: 0.99; }
+      .hero-summary { max-width: 760px; margin-top: 14px; color: var(--muted); font-size: 15px; }
+      .health-block { align-self: start; min-width: 0; max-width: 620px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); }
+      .health-label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+      .health-value { display: flex; align-items: center; gap: 9px; margin-top: 10px; font-family: var(--display); font-size: 1.25rem; font-weight: 800; }
+      .health-detail { margin-top: 8px; color: var(--muted); font-size: 12px; }
+      .dot { display: inline-block; width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.1); }
+      .dot.on-track { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+      .dot.at-risk { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+      .dot.off-track { background: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+
+      .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+      .kpi { min-width: 0; padding: 20px 22px; border-right: 1px solid var(--line); }
+      .kpi:last-child { border-right: 0; }
+      .kpi-label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+      .kpi-value { margin-top: 8px; font-family: var(--display); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.05em; }
+      .kpi-detail { min-height: 34px; margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+      .section { margin-top: 24px; }
+      .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
+      .section-kicker { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+      h2 { margin-top: 5px; font-size: 1.55rem; }
+      .section-note { color: var(--muted); font-size: 12px; }
+      .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+      .filter { border: 1px solid var(--line-strong); border-radius: 6px; padding: 7px 11px; background: #fff; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; }
+      .filter[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+
+      .repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px; }
+      .repo-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+      .repo-card.is-hidden { display: none; }
+      .repo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+      .repo-identity { min-width: 0; }
+      .repo-name { overflow: hidden; font-size: 1.15rem; text-overflow: ellipsis; white-space: nowrap; }
+      .repo-role { margin-top: 4px; color: var(--muted); font-size: 12px; }
+      .health-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid currentColor; border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+      .health-pill.on-track { background: var(--green-soft); color: var(--green); }
+      .health-pill.at-risk { background: var(--amber-soft); color: var(--amber); }
+      .health-pill.off-track { background: var(--red-soft); color: var(--red); }
+      .repo-body { padding: 18px 20px 20px; }
+      .progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+      .progress-row strong { color: var(--ink); font-family: var(--display); font-size: 14px; }
+      .progress-track { height: 8px; margin-top: 9px; overflow: hidden; border-radius: 999px; background: #e8eef4; }
+      .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), #36a9db); }
+      .repo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+      .repo-stat { padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); }
+      .repo-stat-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
+      .repo-stat-value { margin-top: 4px; font-family: var(--display); font-size: 1.05rem; font-weight: 800; }
+      .repo-stat-detail { margin-top: 2px; color: var(--muted); font-size: 11px; }
+      .feature-list { display: grid; gap: 12px; margin-top: 18px; }
+      .feature-group { padding-top: 14px; border-top: 1px solid var(--line); }
+      .feature-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 800; }
+      .feature-progress { color: var(--muted); font-size: 11px; font-weight: 700; }
+      .task-list { display: grid; gap: 7px; margin-top: 9px; }
+      .task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 12px; }
+      .task-status { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--muted); font-size: 10px; }
+      .task-status.done { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+      .task-status.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+      .task-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .task-meta { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+      .task-id { color: var(--blue); font-family: var(--mono); font-size: 10px; }
+      .pr-state { border-radius: 5px; padding: 3px 5px; background: var(--surface-soft); color: var(--muted); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+      .pr-state.merged { background: var(--green-soft); color: var(--green); }
+      .pr-state.review { background: var(--blue-soft); color: var(--blue); }
+      .pr-state.draft { background: #eef1f5; color: var(--muted); }
+      .pr-state.changes-requested { background: var(--red-soft); color: var(--red); }
+      .repo-alerts { display: grid; gap: 7px; margin-top: 16px; }
+      .alert { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border-radius: 9px; background: var(--amber-soft); color: #8a5b12; font-size: 12px; }
+      .alert.blocker { background: var(--red-soft); color: #a73733; }
+
+      .lower-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); gap: 16px; }
+      .panel { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+      .panel-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+      .panel-body { padding: 18px 20px 20px; }
+      .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+      .phase { position: relative; min-width: 0; padding-right: 13px; }
+      .phase:not(:last-child)::after { position: absolute; top: 8px; right: 0; left: 28px; height: 2px; background: var(--line-strong); content: ""; }
+      .phase-dot { position: relative; z-index: 1; width: 17px; height: 17px; border: 4px solid var(--surface); border-radius: 50%; background: var(--line-strong); box-shadow: 0 0 0 1px var(--line-strong); }
+      .phase.done .phase-dot { background: var(--green); box-shadow: 0 0 0 1px var(--green); }
+      .phase.active .phase-dot { background: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+      .phase-name { margin-top: 10px; font-size: 12px; font-weight: 800; }
+      .phase-detail { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .deviation-list { display: grid; gap: 10px; }
+      .deviation { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+      .deviation:last-child { padding-bottom: 0; border-bottom: 0; }
+      .deviation-mark { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 5px; background: var(--amber-soft); color: var(--amber); font-weight: 800; }
+      .deviation-mark.blocker { background: var(--red-soft); color: var(--red); }
+      .deviation-title { font-size: 12px; font-weight: 800; }
+      .deviation-select { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+      .deviation-select:hover .deviation-title { color: var(--blue); text-decoration: underline; }
+      .deviation-detail { margin-top: 2px; color: var(--muted); font-size: 11px; }
+      .detail-panel { margin-top: 16px; }
+      .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .detail-block { border-top: 1px solid var(--line); padding-top: 12px; }
+      .detail-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      .detail-copy { margin-top: 4px; color: var(--ink); font-size: 13px; white-space: pre-wrap; }
+      .detail-links { margin: 6px 0 0; padding-left: 18px; font-size: 12px; }
+      .status-actions { margin-top: 18px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+      .status-actions form { display: grid; gap: 8px; margin-top: 10px; }
+      .status-actions select, .status-actions textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px; color: var(--ink); background: var(--surface); font: inherit; }
+      .status-actions textarea { min-height: 68px; resize: vertical; }
+      .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .action-button { border: 0; border-radius: 8px; padding: 8px 12px; color: white; background: var(--blue); font-weight: 800; cursor: pointer; }
+      .action-button.secondary { background: var(--muted); }
+      .approval-result { margin-top: 8px; color: var(--muted); font-size: 12px; }
+      .empty { color: var(--muted); font-size: 12px; }
+
+      @media (max-width: 980px) {
+        .hero-main { grid-template-columns: 1fr; }
+        .health-block { min-width: 0; }
+        .kpis { grid-template-columns: repeat(3, 1fr); }
+        .kpi:nth-child(3) { border-right: 0; }
+        .kpi:nth-child(n + 4) { border-top: 1px solid var(--line); }
+        .lower-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 620px) {
+        .shell { width: min(100% - 24px, 1440px); padding-top: 16px; }
+        .topbar { align-items: flex-start; }
+        .brand-subtitle, .snapshot { display: none; }
+        .hero-main { padding: 24px 20px; }
+        .kpis { grid-template-columns: repeat(2, 1fr); }
+        .kpi:nth-child(2), .kpi:nth-child(4) { border-right: 0; }
+        .kpi:nth-child(3) { border-right: 1px solid var(--line); }
+        .kpi:nth-child(n + 3) { border-top: 1px solid var(--line); }
+        .repo-grid { grid-template-columns: 1fr; }
+        .timeline { grid-template-columns: 1fr; gap: 14px; }
+        .phase { display: grid; grid-template-columns: 24px 1fr; column-gap: 8px; padding: 0; }
+        .phase:not(:last-child)::after { top: 17px; bottom: -15px; left: 8px; width: 2px; height: auto; }
+        .phase-name { margin-top: 0; }
+        .phase-detail { grid-column: 2; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">P</div>
+          <div>
+            <div class="brand-name">PlanForge</div>
+            <div class="brand-subtitle">Project delivery control</div>
+          </div>
+        </div>
+        <div id="snapshot" class="snapshot"></div>
+      </header>
+
+      <section class="hero" aria-labelledby="project-name">
+        <div class="hero-main">
+          <div>
+            <div id="project-id" class="eyebrow"></div>
+            <h1 id="project-name"></h1>
+            <p id="project-summary" class="hero-summary"></p>
+          </div>
+          <div class="health-block">
+            <div class="health-label">Overall health</div>
+            <div class="health-value"><span id="overall-dot" class="dot"></span><span id="overall-health"></span></div>
+            <div id="health-detail" class="health-detail"></div>
+          </div>
+        </div>
+        <div id="kpis" class="kpis"></div>
+      </section>
+
+      <section class="section" aria-labelledby="repos-heading">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">Repository execution</div>
+            <h2 id="repos-heading">Where the feature is moving</h2>
+          </div>
+          <div id="repo-count" class="section-note"></div>
+        </div>
+        <div id="filters" class="filters" aria-label="Repository filters"></div>
+        <div id="repo-grid" class="repo-grid" style="margin-top: 12px;"></div>
+      </section>
+
+      <section class="section lower-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div class="section-kicker">Plan progression</div>
+            <h2>Execution phases</h2>
+          </div>
+          <div class="panel-body"><div id="timeline" class="timeline"></div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <div class="section-kicker">Tech lead watchlist</div>
+            <h2>Deviations and blockers</h2>
+          </div>
+          <div id="deviations" class="panel-body deviation-list"></div>
+        </article>
+      </section>
+      <section id="deviation-detail-panel" class="panel detail-panel" hidden>
+        <div class="panel-head"><div class="section-kicker">Selected finding</div><h2 id="detail-title">Deviation detail</h2><div id="detail-mode" class="section-note"></div></div>
+        <div id="deviation-detail" class="panel-body"></div>
+      </section>
+    </main>
+
+    <script id="planforge-payload" type="application/json">{"project": {"id": "3fd97447-9073-417b-8770-60ce81fe6d23", "featureId": "parked-appraisal-signal-clarity", "planVersion": 2, "name": "Leads // Parked appraisal signal clarity", "health": "at_risk", "healthDetail": "The event flow is healthy and backend work is in review; seller-ui contract alignment and end-to-end evidence remain open.", "summary": "Deliver a durable appraisal signal from Leads through Seller Service into the Parked UI, with one frozen plan across every repository.", "targetDate": "Sep 3, 2026", "lastSynced": "Aug 28, 2026 at 16:54"}, "summary": {"progress": 64, "tasks": {"completed": 9, "total": 14}, "estimate": {"completed": 5, "total": 11, "unit": "points"}, "prs": {"merged": 4, "total": 5, "review": 1, "draft": 0}, "blockers": 1, "eta": "Sep 3, 2026"}, "phases": [{"name": "Requirements", "status": "done", "detail": "Confirmed in Linear"}, {"name": "Machine plans", "status": "done", "detail": "Plan v2 + 5 projections"}, {"name": "Implementation", "status": "active", "detail": "9/14 tasks"}, {"name": "Review", "status": "active", "detail": "4 merged · 1 in review"}, {"name": "QA", "status": "", "detail": "Waiting for UI contract alignment"}], "repositories": [{"id": "tf-account-vars", "name": "tf-account-vars", "role": "Topic tenancy configuration", "owner": "Infrastructure", "health": "on_track", "status": "done", "progress": 100, "estimate": {"completed": 0, "total": 0, "unit": "points"}, "tasks": {"completed": 1, "total": 1}, "prs": {"merged": 1, "total": 1, "review": 0, "draft": 0}, "features": [{"name": "Topic tenancy", "tasks": [{"id": "DOS-470", "title": "Verify appraisal event topic tenancy variables", "status": "done", "pr": "#1321", "prStatus": "merged"}]}], "deviations": [], "blockers": []}, {"id": "tf-pulsar", "name": "tf-pulsar", "role": "Pulsar topic and subscription", "owner": "Infrastructure", "health": "on_track", "status": "done", "progress": 100, "estimate": {"completed": 1, "total": 1, "unit": "points"}, "tasks": {"completed": 1, "total": 1}, "prs": {"merged": 0, "total": 0, "review": 0, "draft": 0}, "features": [{"name": "Event transport", "tasks": [{"id": "DOS-470", "title": "Confirm LeadAppraisalLinkedV1 topic and event flow", "status": "done"}]}], "deviations": [], "blockers": []}, {"id": "leads-service", "name": "leads-service", "role": "Appraisal event producer", "owner": "Leads platform", "health": "on_track", "status": "done", "progress": 100, "estimate": {"completed": 1, "total": 1, "unit": "points"}, "tasks": {"completed": 3, "total": 3}, "prs": {"merged": 3, "total": 3, "review": 0, "draft": 0}, "features": [{"name": "LeadAppraisalLinkedV1", "tasks": [{"id": "DOS-454", "title": "Publish event after successful self-inspect appraisal linking", "status": "done", "pr": "#415", "prStatus": "merged"}, {"id": "DOS-454", "title": "Persist event through the existing outbox path", "status": "done", "pr": "#416", "prStatus": "merged"}, {"id": "DOS-454", "title": "Verify InspectionId ordering and failure non-publication", "status": "done", "pr": "#417", "prStatus": "merged"}]}], "deviations": [], "blockers": []}, {"id": "seller-service", "name": "seller-service", "role": "Projection and listing API", "owner": "Sell platform", "health": "at_risk", "status": "review", "progress": 80, "estimate": {"completed": 4, "total": 5, "unit": "points"}, "tasks": {"completed": 4, "total": 5}, "prs": {"merged": 0, "total": 1, "review": 1, "draft": 0}, "features": [{"name": "Appraisal projection", "tasks": [{"id": "DOS-455", "title": "Persist inspection/appraisal association", "status": "done", "pr": "#2236", "prStatus": "review"}, {"id": "DOS-455", "title": "Handle event ordering, replay, and replacement cleanup", "status": "done", "pr": "#2236", "prStatus": "review"}, {"id": "DOS-455", "title": "Filter by inventoryFilter before pagination", "status": "done", "pr": "#2236", "prStatus": "review"}, {"id": "DOS-455", "title": "Expose AppraisalId in V2/V3 responses", "status": "done", "pr": "#2236", "prStatus": "review"}, {"id": "DOS-438", "title": "Review failure-path telemetry evidence", "status": "review", "pr": "#2236", "prStatus": "review"}]}], "deviations": ["PR #2236 remains in review; E2E evidence is not complete."], "blockers": []}, {"id": "seller-ui", "name": "seller-ui", "role": "ParkedV2 filter and vehicle presentation", "owner": "Sell platform", "health": "at_risk", "status": "in_progress", "progress": 50, "estimate": {"completed": 1, "total": 3, "unit": "points"}, "tasks": {"completed": 2, "total": 4}, "prs": {"merged": 0, "total": 0, "review": 0, "draft": 0}, "features": [{"name": "Parked classification", "tasks": [{"id": "DOS-439", "title": "Keep the three-option status filter", "status": "done"}, {"id": "DOS-439", "title": "Reuse the completed Ignite Appraisal badge", "status": "done"}, {"id": "DOS-439", "title": "Serialize inventoryFilter instead of parkedStatus", "status": "blocked"}, {"id": "DOS-439", "title": "Add canonical request and AppraisalId regression coverage", "status": "todo"}]}], "deviations": ["The active branch still uses parkedStatus in the UI request model; the frozen plan requires inventoryFilter."], "blockers": ["Seller UI contract alignment is required before E2E verification."]}], "deviations": [{"kind": "blocker", "title": "Seller UI request contract is not aligned", "detail": "The active UI model serializes parkedStatus while Seller Service accepts inventoryFilter."}, {"kind": "risk", "title": "Historical records are not backfilled", "detail": "The current PRD does not require backfill; existing legacy appraisal records may need a separate follow-up."}, {"kind": "risk", "title": "End-to-end evidence is pending", "detail": "DOS-438 remains open until Seller Service review, UI alignment, and rollout verification are complete."}]}</script>
+    <script>
+      let payload = JSON.parse(document.getElementById("planforge-payload").textContent);
+      let project = payload.project || {};
+      let summary = payload.summary || {};
+      let repos = Array.isArray(payload.repositories) ? payload.repositories : [];
+
+      const healthLabels = { on_track: "On track", at_risk: "At risk", off_track: "Off track" };
+      const statusLabels = { done: "Done", in_progress: "In progress", review: "In review", blocked: "Blocked", todo: "Not started", draft: "Draft" };
+
+      function asArray(value) { return Array.isArray(value) ? value : []; }
+      function number(value, fallback = 0) { return Number.isFinite(Number(value)) ? Number(value) : fallback; }
+      function label(value, map = {}) { return map[value] || String(value || "Unknown").replaceAll("_", " "); }
+      function escapeHtml(value) { return String(value ?? "").replace(/[&<>\"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[char])); }
+      function healthClass(value) { return ["on_track", "at_risk", "off_track"].includes(value) ? value.replace("_", "-") : "at-risk"; }
+      function healthText(value) { return healthLabels[value] || label(value); }
+      function percent(value) { return `${Math.max(0, Math.min(100, Math.round(number(value))))}%`; }
+      function ratio(done, total) { return total > 0 ? Math.round((done / total) * 100) : 0; }
+
+      function collectTasks(repo) {
+        return asArray(repo.features).flatMap((feature) => asArray(feature.tasks));
+      }
+
+      function repoStats(repo) {
+        const tasks = collectTasks(repo);
+        const estimate = repo.estimate || {};
+        const prs = repo.prs || {};
+        const completedTasks = number(repo.tasks && repo.tasks.completed, tasks.filter((task) => task.status === "done").length);
+        const totalTasks = number(repo.tasks && repo.tasks.total, tasks.length);
+        return {
+          completedTasks,
+          totalTasks,
+          completedEstimate: number(estimate.completed),
+          totalEstimate: number(estimate.total),
+          mergedPrs: number(prs.merged),
+          totalPrs: number(prs.total, asArray(repo.pullRequests).length),
+          reviewPrs: number(prs.review),
+          draftPrs: number(prs.draft),
+          progress: number(repo.progress, ratio(completedTasks, totalTasks))
+        };
+      }
+
+      function taskStatus(task) {
+        const status = task.status || "todo";
+        const icon = status === "done" ? "✓" : status === "blocked" ? "!" : status === "in_progress" || status === "review" ? "•" : "";
+        const stateClass = status === "done" ? "done" : status === "in_progress" || status === "review" ? "active" : "";
+        return `<span class="task-status ${stateClass}" title="${label(status, statusLabels)}">${icon}</span>`;
+      }
+
+      function prState(task) {
+        if (!task.pr) return "";
+        const state = task.prStatus || "draft";
+        const className = state.replaceAll("_", "-");
+        return `<span class="pr-state ${className}">${label(state, { merged: "merged", review: "review", draft: "draft", changes_requested: "changes" })}</span>`;
+      }
+
+      function renderKpis() {
+        const tasks = summary.tasks || {};
+        const estimate = summary.estimate || {};
+        const prs = summary.prs || {};
+        const kpis = [
+          ["Progress", percent(summary.progress), `${number(tasks.completed)} of ${number(tasks.total)} tasks`],
+          ["Estimate", `${number(estimate.completed)} / ${number(estimate.total)}`, estimate.unit || "points completed"],
+          ["Pull requests", `${number(prs.merged)} / ${number(prs.total)}`, `${number(prs.review)} in review · ${number(prs.draft)} draft`],
+          ["Blockers", String(number(summary.blockers)), number(summary.blockers) ? "Need attention" : "No active blockers"],
+          ["Target", project.targetDate || "Not set", summary.eta ? `Forecast ${summary.eta}` : "Forecast not available"]
+        ];
+        document.getElementById("kpis").innerHTML = kpis.map(([name, value, detail]) => `<div class="kpi"><div class="kpi-label">${name}</div><div class="kpi-value">${value}</div><div class="kpi-detail">${detail}</div></div>`).join("");
+      }
+
+      function renderRepo(repo) {
+        const stats = repoStats(repo);
+        const card = document.createElement("article");
+        card.className = "repo-card";
+        card.dataset.repo = repo.id;
+        const repoHealth = healthClass(repo.health);
+        const featureMarkup = asArray(repo.features).length
+          ? asArray(repo.features).map((feature) => {
+              const featureTasks = asArray(feature.tasks);
+              const featureDone = featureTasks.filter((task) => task.status === "done").length;
+              return `<div class="feature-group"><div class="feature-title"><span>${feature.name || "Untitled feature"}</span><span class="feature-progress">${featureDone}/${featureTasks.length} done</span></div><div class="task-list">${featureTasks.map((task) => `<div class="task">${taskStatus(task)}<span class="task-title" title="${task.title || "Untitled task"}">${task.title || "Untitled task"}</span><span class="task-meta">${task.id ? `<span class="task-id">${task.id}</span>` : ""}${prState(task)}</span></div>`).join("")}</div></div>`;
+            }).join("")
+          : `<div class="empty">No feature task breakdown captured.</div>`;
+        const alerts = [
+          ...asArray(repo.blockers).map((item) => `<div class="alert blocker"><strong>Blocked</strong><span>${item}</span></div>`),
+          ...asArray(repo.deviations).map((item) => `<div class="alert"><strong>Drift</strong><span>${item}</span></div>`)
+        ].join("");
+        card.innerHTML = `
+          <div class="repo-head"><div class="repo-identity"><h3 class="repo-name">${repo.name || repo.id || "Unnamed repository"}</h3><div class="repo-role">${repo.role || "Repository"}${repo.owner ? ` · ${repo.owner}` : ""}</div></div><div class="health-pill ${repoHealth}"><span class="dot ${repoHealth}"></span>${healthText(repo.health)}</div></div>
+          <div class="repo-body">
+            <div class="progress-row"><span>${label(repo.status || "in_progress", statusLabels)}</span><strong>${percent(stats.progress)}</strong></div>
+            <div class="progress-track" role="progressbar" aria-valuenow="${stats.progress}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width: ${stats.progress}%"></div></div>
+            <div class="repo-stats"><div class="repo-stat"><div class="repo-stat-label">Tasks</div><div class="repo-stat-value">${stats.completedTasks}/${stats.totalTasks}</div><div class="repo-stat-detail">complete</div></div><div class="repo-stat"><div class="repo-stat-label">Estimate</div><div class="repo-stat-value">${stats.completedEstimate}/${stats.totalEstimate}</div><div class="repo-stat-detail">${(repo.estimate && repo.estimate.unit) || "points"}</div></div><div class="repo-stat"><div class="repo-stat-label">PRs</div><div class="repo-stat-value">${stats.mergedPrs}/${stats.totalPrs}</div><div class="repo-stat-detail">${stats.reviewPrs} in review</div></div></div>
+            <div class="feature-list">${featureMarkup}</div>
+            ${alerts ? `<div class="repo-alerts">${alerts}</div>` : ""}
+          </div>`;
+        return card;
+      }
+
+      function renderFilters() {
+        const filters = document.getElementById("filters");
+        filters.innerHTML = `<button class="filter" type="button" data-filter="all" aria-pressed="true">All repositories</button>${repos.map((repo) => `<button class="filter" type="button" data-filter="${repo.id}">${repo.name || repo.id}</button>`).join("")}`;
+        filters.addEventListener("click", (event) => {
+          const button = event.target.closest("button[data-filter]");
+          if (!button) return;
+          const selected = button.dataset.filter;
+          filters.querySelectorAll("button").forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === button)));
+          document.querySelectorAll(".repo-card").forEach((card) => card.classList.toggle("is-hidden", selected !== "all" && card.dataset.repo !== selected));
+        });
+      }
+
+      function renderTimeline() {
+        const phases = asArray(payload.phases);
+        document.getElementById("timeline").innerHTML = phases.length ? phases.map((phase) => `<div class="phase ${phase.status || ""}"><div class="phase-dot"></div><div><div class="phase-name">${phase.name}</div><div class="phase-detail">${phase.detail || label(phase.status, statusLabels)}</div></div></div>`).join("") : `<div class="empty">No phase status captured.</div>`;
+      }
+
+      function renderDeviations() {
+        const deviations = asArray(payload.deviations);
+        document.getElementById("deviations").innerHTML = deviations.length ? deviations.map((item) => {
+          const links = asArray(item.evidenceLinks).map((link) => { const object = link && typeof link === "object" ? link : {}; const url = typeof link === "string" ? link : (object.url || object.href || "#"); const text = typeof link === "string" ? link : (object.label || object.url || "Evidence"); return `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(text)}</a>`; }).join(" · ");
+          const status = item.status ? `<span class="deviation-detail">Status: ${String(item.status).replaceAll("_", " ")}</span>` : "";
+          const evidence = links ? `<div class="deviation-detail">Evidence: ${links}</div>` : "";
+          const selectable = item.id && item.findingSet;
+          const title = selectable ? `<button class="deviation-select" type="button" data-finding-set="${escapeHtml(item.findingSet)}" data-deviation-id="${escapeHtml(item.id)}"><div class="deviation-title">${escapeHtml(item.title || item.summary || "Unclassified deviation")}</div><div class="deviation-detail">${escapeHtml(item.detail || item.actual || "No detail provided.")}</div></button>` : `<div class="deviation-title">${escapeHtml(item.title || item.summary || "Unclassified deviation")}</div><div class="deviation-detail">${escapeHtml(item.detail || item.actual || "No detail provided.")}</div>`;
+          return `<div class="deviation"><div class="deviation-mark ${item.kind === "blocker" || item.severity === "blocker" ? "blocker" : ""}">${item.kind === "blocker" || item.severity === "blocker" ? "!" : "~"}</div><div>${title}${status}${evidence}</div></div>`;
+        }).join("") : `<div class="empty">No deviations recorded against the frozen plan.</div>`;
+        document.querySelectorAll(".deviation-select").forEach((button) => button.addEventListener("click", () => selectDeviation(button.dataset.findingSet, button.dataset.deviationId)));
+      }
+
+      function renderDeviationDetail(deviation, mode) {
+        const panel = document.getElementById("deviation-detail-panel");
+        if (!deviation) { panel.hidden = true; return; }
+        panel.hidden = false;
+        document.getElementById("detail-title").textContent = `${deviation.id || "Finding"} · ${deviation.summary || deviation.title || "Deviation"}`;
+        document.getElementById("detail-mode").textContent = mode === "live" ? "Live API" : "Local snapshot";
+        const evidence = asArray(deviation.evidenceLinks).map((link) => { const object = link && typeof link === "object" ? link : {}; const url = typeof link === "string" ? link : (object.url || object.href || ""); const text = typeof link === "string" ? link : (object.label || object.url || "Evidence"); return `<li>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(text)}</a>` : escapeHtml(text)}</li>`; }).join("");
+        const allowed = asArray(deviation.allowedTransitions);
+        const actions = mode === "live" && allowed.length ? `<div class="status-actions"><div class="detail-label">Approval-gated status update</div><form id="status-form"><select id="next-status" aria-label="Next status">${allowed.map((status) => `<option value="${escapeHtml(status)}">${escapeHtml(status)}</option>`).join("")}</select><textarea id="status-reason" aria-label="Reason" placeholder="Why should this status change?"></textarea><div class="action-row"><button class="action-button" type="submit">Propose status change</button></div><div id="approval-result" class="approval-result"></div></form></div>` : mode === "live" ? `<div class="status-actions"><div class="detail-label">Approval-gated status update</div><div class="approval-result">No valid next status transitions.</div></div>` : "";
+        document.getElementById("deviation-detail").innerHTML = `<div class="meta"><span class="pill">${escapeHtml(deviation.severity || deviation.kind || "medium")}</span><span class="pill">${escapeHtml(deviation.status || "open")}</span><span class="pill">${escapeHtml(deviation.owner || "Unassigned")}</span><span class="pill">${escapeHtml(deviation.findingSet || "")}</span></div><div class="detail-grid"><div class="detail-block"><div class="detail-label">Expected</div><div class="detail-copy">${escapeHtml(deviation.expected || "Not recorded")}</div></div><div class="detail-block"><div class="detail-label">Actual evidence</div><div class="detail-copy">${escapeHtml(deviation.actual || deviation.detail || "Not recorded")}</div></div><div class="detail-block"><div class="detail-label">Impact</div><div class="detail-copy">${escapeHtml(deviation.impact || "Not recorded")}</div></div><div class="detail-block"><div class="detail-label">Recommended action</div><div class="detail-copy">${escapeHtml(deviation.recommendation || "Not recorded")}</div></div></div>${evidence ? `<div class="detail-block" style="margin-top:16px"><div class="detail-label">Evidence</div><ul class="detail-links">${evidence}</ul></div>` : ""}${actions}`;
+        const form = document.getElementById("status-form");
+        if (form) form.addEventListener("submit", (event) => proposeStatus(event, deviation));
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      async function proposeStatus(event, deviation) {
+        event.preventDefault();
+        const result = document.getElementById("approval-result");
+        const body = { toStatus: document.getElementById("next-status").value, reason: document.getElementById("status-reason").value, actorId: "tech-lead" };
+        try {
+          const response = await fetch(`/api/deviations/${encodeURIComponent(deviation.findingSet)}/${encodeURIComponent(deviation.id)}/propose-status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          const proposal = await response.json();
+          if (!response.ok) throw new Error(proposal.message || `API returned ${response.status}`);
+          result.innerHTML = `Proposal <strong>${escapeHtml(proposal.approvalId)}</strong> created. <div class="action-row"><button class="action-button" type="button" id="approve-status">Approve and apply</button><button class="action-button secondary" type="button" id="reject-status">Reject</button></div>`;
+          document.getElementById("approve-status").addEventListener("click", () => resolveApproval(proposal.approvalId, "approve", deviation));
+          document.getElementById("reject-status").addEventListener("click", () => resolveApproval(proposal.approvalId, "reject", deviation));
+        } catch (error) { result.textContent = `Could not create proposal: ${error.message}`; }
+      }
+
+      async function resolveApproval(approvalId, action, deviation) {
+        const result = document.getElementById("approval-result");
+        try {
+          const response = await fetch(`/api/approvals/${encodeURIComponent(approvalId)}/transition`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, actorId: "tech-lead" }) });
+          const outcome = await response.json();
+          if (!response.ok) throw new Error(outcome.message || `API returned ${response.status}`);
+          result.textContent = action === "approve" ? `Applied. New status: ${outcome.newStatus}` : "Proposal rejected.";
+          if (action === "approve") selectDeviation(deviation.findingSet, deviation.id);
+        } catch (error) { result.textContent = `Could not resolve proposal: ${error.message}`; }
+      }
+
+      async function selectDeviation(findingSet, deviationId) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("findingSet", findingSet); url.searchParams.set("deviationId", deviationId);
+        window.history.replaceState({}, "", url);
+        const local = asArray(payload.deviations).find((item) => item.findingSet === findingSet && item.id === deviationId);
+        renderDeviationDetail(local, "snapshot");
+        if (new URLSearchParams(window.location.search).get("live") === "1" && window.location.protocol !== "file:") {
+          try { const response = await fetch(`/api/deviations/${encodeURIComponent(findingSet)}/${encodeURIComponent(deviationId)}`, { cache: "no-store" }); if (!response.ok) throw new Error(`API returned ${response.status}`); renderDeviationDetail((await response.json()).deviation, "live"); } catch (error) { console.warn("PlanForge finding API unavailable; using embedded snapshot.", error); }
+        }
+      }
+
+      function renderDashboard(nextPayload, mode = "snapshot") {
+        payload = nextPayload || {};
+        project = payload.project || {};
+        summary = payload.summary || {};
+        repos = Array.isArray(payload.repositories) ? payload.repositories : [];
+        document.getElementById("project-id").textContent = `${project.featureId || project.id || "Project"} · Plan v${project.planVersion || 1}`;
+        document.getElementById("project-name").textContent = project.name || "Untitled project";
+        document.getElementById("project-summary").textContent = project.summary || "Project delivery snapshot across repository execution, tasks, estimates, and pull requests.";
+        document.getElementById("snapshot").textContent = `${mode === "live" ? "Live API" : "Local snapshot"} · ${project.lastSynced || "not synchronized"}`;
+        const overallHealth = healthClass(project.health || "at_risk");
+        document.getElementById("overall-dot").className = `dot ${overallHealth}`;
+        document.getElementById("overall-health").textContent = healthText(project.health || "at_risk");
+        document.getElementById("health-detail").textContent = project.healthDetail || "Health is derived from progress, PR state, blockers, and plan drift.";
+        document.getElementById("repo-count").textContent = `${repos.length} repositories in scope`;
+        renderKpis();
+        renderFilters();
+        const repoGrid = document.getElementById("repo-grid");
+        repoGrid.innerHTML = "";
+        repos.forEach((repo) => repoGrid.appendChild(renderRepo(repo)));
+        renderTimeline();
+        renderDeviations();
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("findingSet") && params.get("deviationId")) selectDeviation(params.get("findingSet"), params.get("deviationId"));
+      }
+
+      async function bootDashboard() {
+        const staticPayload = payload;
+        const liveRequested = new URLSearchParams(window.location.search).get("live") === "1";
+        if (liveRequested && window.location.protocol !== "file:") {
+          try {
+            const response = await fetch("/api/project", { cache: "no-store" });
+            if (!response.ok) throw new Error(`API returned ${response.status}`);
+            renderDashboard(await response.json(), "live");
+            return;
+          } catch (error) {
+            console.warn("PlanForge live API unavailable; using embedded snapshot.", error);
+          }
+        }
+        renderDashboard(staticPayload, "snapshot");
+      }
+
+      bootDashboard();
+    </script>
+  </body>
+</html>

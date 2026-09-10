@@ -1,0 +1,63 @@
+schemaVersion: "1.0"
+planId: "<stable-feature-id>"
+planVersion: 1
+status: frozen
+
+canonicalPlan:
+  system: linear
+  projectId: "<linear-project-id>"
+  documentId: "<linear-document-id>"
+
+feature:
+  name: "<feature-name>"
+  objective: "<confirmed objective>"
+
+scope:
+  included: []
+  excluded: []
+
+repositories: []
+sharedDecisions: []
+crossRepositoryDependencies: []
+
+workflow:
+  type: standard
+  phases:
+    - id: requirements
+      agent: requirements-agent
+      required: true
+      output: requirements.md
+    - id: planning
+      agent: planning-agent
+      required: true
+      output: plan.md
+    - id: implementation
+      agent: implementation-agent
+      required: true
+      dependsOn: [planning]
+    - id: review
+      agent: review-agent
+      required: true
+      dependsOn: [implementation]
+    - id: qa
+      agent: qa-agent
+      required: true
+      dependsOn: [review]
+      rerunReviewAfterChanges: true
+
+executionOrder: []
+acceptanceCriteria: []
+
+artifacts:
+  required: []
+
+estimates:
+  total: "<estimate>"
+  buckets: []
+
+exceptions: []
+
+freeze:
+  confirmedBy: "<user-or-team>"
+  confirmedAt: "<iso-8601-timestamp>"
+  decisionsImmutable: true

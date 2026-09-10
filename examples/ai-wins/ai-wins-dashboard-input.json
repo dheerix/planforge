@@ -1,0 +1,103 @@
+{
+  "project": {
+    "id": "planforge-ai-wins-deviation-detection",
+    "featureId": "AI-WINS-2026",
+    "planVersion": 1,
+    "name": "PlanForge AI Wins — Deviation Detection",
+    "health": "at_risk",
+    "healthDetail": "Two real cross-repository deviations were identified before they became integration failures.",
+    "summary": "A tech-lead view of PlanForge findings from the Parked appraisal signal and TIAH deferred-inspection workflows.",
+    "targetDate": "Next AI-wins announcement",
+    "lastSynced": "2026-09-04"
+  },
+  "summary": {
+    "progress": 100,
+    "tasks": { "completed": 2, "total": 2 },
+    "estimate": { "completed": 0, "total": 0, "unit": "evidence items" },
+    "prs": { "merged": 0, "total": 1, "review": 1, "draft": 0 },
+    "blockers": 2,
+    "eta": "Resolution owned by tech leads"
+  },
+  "phases": [
+    { "name": "Frozen intent", "status": "done", "detail": "Two plans reviewed" },
+    { "name": "Repository evidence", "status": "done", "detail": "Cross-repo signals compared" },
+    { "name": "Deviation detection", "status": "done", "detail": "2 findings" },
+    { "name": "Tech-lead intervention", "status": "active", "detail": "Resolutions recorded" },
+    { "name": "Evidence package", "status": "done", "detail": "Announcement-ready" }
+  ],
+  "repositories": [
+    {
+      "id": "seller-service",
+      "name": "seller-service",
+      "role": "Parked listing projection and API",
+      "owner": "Seller platform",
+      "health": "at_risk",
+      "status": "review",
+      "progress": 100,
+      "estimate": { "completed": 0, "total": 0, "unit": "evidence items" },
+      "tasks": { "completed": 1, "total": 1 },
+      "prs": { "merged": 0, "total": 0, "review": 0, "draft": 0 },
+      "features": [],
+      "deviations": ["parkedStatus and inventoryFilter represented different state contracts."],
+      "blockers": ["Align the cross-repository parked-state contract before integration."]
+    },
+    {
+      "id": "seller-ui",
+      "name": "seller-ui",
+      "role": "Parked UI and filtering",
+      "owner": "Seller experience",
+      "health": "at_risk",
+      "status": "review",
+      "progress": 100,
+      "estimate": { "completed": 0, "total": 0, "unit": "evidence items" },
+      "tasks": { "completed": 1, "total": 1 },
+      "prs": { "merged": 0, "total": 0, "review": 0, "draft": 0 },
+      "features": [],
+      "deviations": ["UI filtering depended on inventoryFilter while the plan evidence referenced parkedStatus."],
+      "blockers": []
+    },
+    {
+      "id": "leads-service",
+      "name": "leads-service",
+      "role": "TIAH Lead and Inspection lifecycle",
+      "owner": "Leads platform",
+      "health": "at_risk",
+      "status": "review",
+      "progress": 100,
+      "estimate": { "completed": 0, "total": 0, "unit": "evidence items" },
+      "tasks": { "completed": 1, "total": 1 },
+      "prs": { "merged": 0, "total": 1, "review": 1, "draft": 0 },
+      "features": [
+        {
+          "name": "PR #412 review",
+          "tasks": [
+            { "id": "PR-412", "title": "Stop active TIAH Inspection creation without losing recovery data", "status": "review", "pr": "#412", "prStatus": "changes_requested" }
+          ]
+        }
+      ],
+      "deviations": ["TIAH inspection creation was deferred without persisting the request for later Add to Parked recovery."],
+      "blockers": ["Retain the inspection data as inactive or unlinked until Add to Parked is explicit."]
+    }
+  ],
+  "deviations": [
+    {
+      "kind": "blocker",
+      "status": "resolved_before_integration",
+      "title": "Parked state contract drift: parkedStatus vs inventoryFilter",
+      "detail": "PlanForge identified that the product state signal and listing request contract did not describe one consistent cross-repository behavior. The tech lead aligned the contract before it became an integration problem.",
+      "evidenceLinks": [
+        { "label": "Parked appraisal signal project", "url": "https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview" }
+      ]
+    },
+    {
+      "kind": "blocker",
+      "status": "request_changes",
+      "title": "TIAH deferred-inspection recovery gap",
+      "detail": "PR #412 correctly stopped automatically creating an active Inspection during TIAH Lead creation, but the request was not persisted. PlanForge identified that a later Add to Parked action would have nothing to recover. Tech-lead resolution: save the inspection data without an active Lead link, or mark it inactive/deleted, until Add to Parked is explicitly selected.",
+      "evidenceLinks": [
+        { "label": "PR #412", "url": "https://github.com/kar-dmp/leads-service/pull/412" },
+        { "label": "Leads-only Add to Parked project", "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview" }
+      ]
+    }
+  ]
+}

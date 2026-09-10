@@ -1,0 +1,20 @@
+{
+  "name": "planforge-local",
+  "interface": {
+    "displayName": "PlanForge Local"
+  },
+  "plugins": [
+    {
+      "name": "planforge",
+      "source": {
+        "source": "local",
+        "path": "./plugins/planforge"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

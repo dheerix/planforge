@@ -1,0 +1,12 @@
+interface:
+  display_name: "Skill PlanForge"
+  short_description: "Freeze Linear plans with agent-ready execution contracts"
+  default_prompt: "Use $planforge to analyze and freeze a Linear feature, or use the existing frozen-project fast path to regenerate repository machine plans and the local delivery widget."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "linear"
+      description: "Linear MCP server"
+      transport: "streamable_http"
+      url: "https://mcp.linear.app/mcp"

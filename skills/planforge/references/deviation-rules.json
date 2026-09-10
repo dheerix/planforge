@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "rules": {
+    "contract-drift": {
+      "description": "Frozen request, response, event, or terminology contract differs from implementation evidence.",
+      "requiredEvidence": ["expected", "actual", "recommendation"],
+      "defaultSeverity": "high"
+    },
+    "missing-acceptance-coverage": {
+      "description": "Implementation evidence does not demonstrate one or more frozen acceptance criteria.",
+      "requiredEvidence": ["expected", "actual", "recommendation"],
+      "defaultSeverity": "high"
+    },
+    "scope-drift": {
+      "description": "Implementation evidence changes the frozen included or excluded scope.",
+      "requiredEvidence": ["expected", "actual", "recommendation"],
+      "defaultSeverity": "medium"
+    },
+    "deferred-recovery-gap": {
+      "description": "A deferred workflow loses the durable state required for a later recovery action.",
+      "requiredEvidence": ["expected", "actual", "recommendation"],
+      "defaultSeverity": "high"
+    },
+    "lifecycle-recovery-gap": {
+      "description": "Lifecycle evidence omits a required persistence, recovery, or state-transition path.",
+      "requiredEvidence": ["expected", "actual", "recommendation"],
+      "defaultSeverity": "high"
+    }
+  }
+}

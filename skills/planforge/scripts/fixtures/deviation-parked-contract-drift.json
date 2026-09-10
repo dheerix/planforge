@@ -1,0 +1,42 @@
+{
+  "id": "DEV-001",
+  "planId": "parked-appraisal-signal-clarity",
+  "planVersion": 2,
+  "category": "contract-drift",
+  "severity": "blocker",
+  "status": "resolved_before_integration",
+  "summary": "Parked filtering used parkedStatus while the frozen plan defines inventoryFilter as the canonical request contract.",
+  "owner": "seller-ui",
+  "expected": "The Parked UI serializes inventoryFilter with All, NotInStock, and Appraisal values, matching the Seller Service contract frozen in Linear.",
+  "actual": "Repository evidence showed the active UI request model serializing parkedStatus, while the frozen plan and Seller Service contract use inventoryFilter.",
+  "impact": [
+    "The UI and Seller Service could interpret the same Parked selection differently.",
+    "Filtering behavior could diverge across repositories at integration time.",
+    "The mismatch was identified before release and requires one canonical request field."
+  ],
+  "recommendation": "Align the seller-ui request serializer and tests to inventoryFilter, preserve the existing tab behavior, and verify the end-to-end request contract before release.",
+  "evidenceLinks": [
+    {
+      "label": "Parked appraisal signal Linear project",
+      "url": "https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview"
+    }
+  ],
+  "evidenceSources": [
+    "output/parked-appraisal-signal-v2/frozen-feature.md",
+    "output/parked-appraisal-signal-v2/project-index.md"
+  ],
+  "evidenceRecords": [
+    {
+      "kind": "linear",
+      "locator": "leads-parked-appraisal-signal-clarity-01b0ecc97afa",
+      "url": "https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview",
+      "title": "Parked appraisal signal Linear project"
+    },
+    {
+      "kind": "local",
+      "locator": "output/parked-appraisal-signal-v2/frozen-feature.md",
+      "path": "output/parked-appraisal-signal-v2/frozen-feature.md",
+      "line": 15
+    }
+  ]
+}

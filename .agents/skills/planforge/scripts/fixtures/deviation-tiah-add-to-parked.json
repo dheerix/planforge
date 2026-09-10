@@ -1,0 +1,43 @@
+{
+  "id": "DEV-002",
+  "planId": "leads-only-add-to-parked-when-a-user-chooses-it",
+  "planVersion": 2,
+  "category": "deferred-recovery-gap",
+  "severity": "blocker",
+  "status": "request_changes",
+  "summary": "TIAH inspection creation was deferred without persisting the request needed for later Add to Parked recovery.",
+  "owner": "leads-service",
+  "expected": "TIAH does not automatically create or link an active Inspection when the Lead is created, but the inspection request and required data are persisted as inactive or unlinked so Add to Parked can recover and activate it later.",
+  "actual": "The PR removes Inspection creation from the Leads creation flow, but no durable request or inactive inspection data is saved. If the user later chooses Add to Parked, there is nothing to recover.",
+  "impact": [
+    "The product requirement is met for immediate behavior, but the deferred workflow loses the data needed for later recovery.",
+    "A later Add to Parked action cannot reconstruct the original inspection request safely.",
+    "The PR needs a persistence/recovery path before merge."
+  ],
+  "recommendation": "Persist the TIAH inspection request and associated data without linking it as active to the Lead; mark the record inactive/deleted until Add to Parked is explicit, then restore or activate it through the approved recovery path.",
+  "evidenceLinks": [
+    {
+      "label": "PR #412",
+      "url": "https://github.com/kar-dmp/leads-service/pull/412"
+    },
+    {
+      "label": "Leads-only Add to Parked project",
+      "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview"
+    }
+  ],
+  "evidenceRecords": [
+    {
+      "kind": "pull_request",
+      "locator": "PR #412",
+      "url": "https://github.com/kar-dmp/leads-service/pull/412",
+      "repository": "leads-service",
+      "title": "PR #412"
+    },
+    {
+      "kind": "linear",
+      "locator": "leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e",
+      "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview",
+      "title": "Leads-only Add to Parked project"
+    }
+  ]
+}

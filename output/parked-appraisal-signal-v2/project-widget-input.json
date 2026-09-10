@@ -1,0 +1,139 @@
+{
+  "project": {
+    "id": "3fd97447-9073-417b-8770-60ce81fe6d23",
+    "featureId": "parked-appraisal-signal-clarity",
+    "planVersion": 2,
+    "name": "Leads // Parked appraisal signal clarity",
+    "health": "at_risk",
+    "healthDetail": "The event flow is healthy and backend work is in review; seller-ui contract alignment and end-to-end evidence remain open.",
+    "summary": "Deliver a durable appraisal signal from Leads through Seller Service into the Parked UI, with one frozen plan across every repository.",
+    "targetDate": "Sep 3, 2026",
+    "lastSynced": "Aug 28, 2026 at 16:54"
+  },
+  "summary": {
+    "progress": 64,
+    "tasks": { "completed": 9, "total": 14 },
+    "estimate": { "completed": 5, "total": 11, "unit": "points" },
+    "prs": { "merged": 4, "total": 5, "review": 1, "draft": 0 },
+    "blockers": 1,
+    "eta": "Sep 3, 2026"
+  },
+  "phases": [
+    { "name": "Requirements", "status": "done", "detail": "Confirmed in Linear" },
+    { "name": "Machine plans", "status": "done", "detail": "Plan v2 + 5 projections" },
+    { "name": "Implementation", "status": "active", "detail": "9/14 tasks" },
+    { "name": "Review", "status": "active", "detail": "4 merged · 1 in review" },
+    { "name": "QA", "status": "", "detail": "Waiting for UI contract alignment" }
+  ],
+  "repositories": [
+    {
+      "id": "tf-account-vars",
+      "name": "tf-account-vars",
+      "role": "Topic tenancy configuration",
+      "owner": "Infrastructure",
+      "health": "on_track",
+      "status": "done",
+      "progress": 100,
+      "estimate": { "completed": 0, "total": 0, "unit": "points" },
+      "tasks": { "completed": 1, "total": 1 },
+      "prs": { "merged": 1, "total": 1, "review": 0, "draft": 0 },
+      "features": [
+        { "name": "Topic tenancy", "tasks": [
+          { "id": "DOS-470", "title": "Verify appraisal event topic tenancy variables", "status": "done", "pr": "#1321", "prStatus": "merged" }
+        ] }
+      ],
+      "deviations": [],
+      "blockers": []
+    },
+    {
+      "id": "tf-pulsar",
+      "name": "tf-pulsar",
+      "role": "Pulsar topic and subscription",
+      "owner": "Infrastructure",
+      "health": "on_track",
+      "status": "done",
+      "progress": 100,
+      "estimate": { "completed": 1, "total": 1, "unit": "points" },
+      "tasks": { "completed": 1, "total": 1 },
+      "prs": { "merged": 0, "total": 0, "review": 0, "draft": 0 },
+      "features": [
+        { "name": "Event transport", "tasks": [
+          { "id": "DOS-470", "title": "Confirm LeadAppraisalLinkedV1 topic and event flow", "status": "done" }
+        ] }
+      ],
+      "deviations": [],
+      "blockers": []
+    },
+    {
+      "id": "leads-service",
+      "name": "leads-service",
+      "role": "Appraisal event producer",
+      "owner": "Leads platform",
+      "health": "on_track",
+      "status": "done",
+      "progress": 100,
+      "estimate": { "completed": 1, "total": 1, "unit": "points" },
+      "tasks": { "completed": 3, "total": 3 },
+      "prs": { "merged": 3, "total": 3, "review": 0, "draft": 0 },
+      "features": [
+        { "name": "LeadAppraisalLinkedV1", "tasks": [
+          { "id": "DOS-454", "title": "Publish event after successful self-inspect appraisal linking", "status": "done", "pr": "#415", "prStatus": "merged" },
+          { "id": "DOS-454", "title": "Persist event through the existing outbox path", "status": "done", "pr": "#416", "prStatus": "merged" },
+          { "id": "DOS-454", "title": "Verify InspectionId ordering and failure non-publication", "status": "done", "pr": "#417", "prStatus": "merged" }
+        ] }
+      ],
+      "deviations": [],
+      "blockers": []
+    },
+    {
+      "id": "seller-service",
+      "name": "seller-service",
+      "role": "Projection and listing API",
+      "owner": "Sell platform",
+      "health": "at_risk",
+      "status": "review",
+      "progress": 80,
+      "estimate": { "completed": 4, "total": 5, "unit": "points" },
+      "tasks": { "completed": 4, "total": 5 },
+      "prs": { "merged": 0, "total": 1, "review": 1, "draft": 0 },
+      "features": [
+        { "name": "Appraisal projection", "tasks": [
+          { "id": "DOS-455", "title": "Persist inspection/appraisal association", "status": "done", "pr": "#2236", "prStatus": "review" },
+          { "id": "DOS-455", "title": "Handle event ordering, replay, and replacement cleanup", "status": "done", "pr": "#2236", "prStatus": "review" },
+          { "id": "DOS-455", "title": "Filter by inventoryFilter before pagination", "status": "done", "pr": "#2236", "prStatus": "review" },
+          { "id": "DOS-455", "title": "Expose AppraisalId in V2/V3 responses", "status": "done", "pr": "#2236", "prStatus": "review" },
+          { "id": "DOS-438", "title": "Review failure-path telemetry evidence", "status": "review", "pr": "#2236", "prStatus": "review" }
+        ] }
+      ],
+      "deviations": ["PR #2236 remains in review; E2E evidence is not complete."],
+      "blockers": []
+    },
+    {
+      "id": "seller-ui",
+      "name": "seller-ui",
+      "role": "ParkedV2 filter and vehicle presentation",
+      "owner": "Sell platform",
+      "health": "at_risk",
+      "status": "in_progress",
+      "progress": 50,
+      "estimate": { "completed": 1, "total": 3, "unit": "points" },
+      "tasks": { "completed": 2, "total": 4 },
+      "prs": { "merged": 0, "total": 0, "review": 0, "draft": 0 },
+      "features": [
+        { "name": "Parked classification", "tasks": [
+          { "id": "DOS-439", "title": "Keep the three-option status filter", "status": "done" },
+          { "id": "DOS-439", "title": "Reuse the completed Ignite Appraisal badge", "status": "done" },
+          { "id": "DOS-439", "title": "Serialize inventoryFilter instead of parkedStatus", "status": "blocked" },
+          { "id": "DOS-439", "title": "Add canonical request and AppraisalId regression coverage", "status": "todo" }
+        ] }
+      ],
+      "deviations": ["The active branch still uses parkedStatus in the UI request model; the frozen plan requires inventoryFilter."],
+      "blockers": ["Seller UI contract alignment is required before E2E verification."]
+    }
+  ],
+  "deviations": [
+    { "kind": "blocker", "title": "Seller UI request contract is not aligned", "detail": "The active UI model serializes parkedStatus while Seller Service accepts inventoryFilter." },
+    { "kind": "risk", "title": "Historical records are not backfilled", "detail": "The current PRD does not require backfill; existing legacy appraisal records may need a separate follow-up." },
+    { "kind": "risk", "title": "End-to-end evidence is pending", "detail": "DOS-438 remains open until Seller Service review, UI alignment, and rollout verification are complete." }
+  ]
+}

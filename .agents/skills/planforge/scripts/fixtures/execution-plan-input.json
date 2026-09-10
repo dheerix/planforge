@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "1.0",
+  "planId": "demo-cross-repo-feature",
+  "planVersion": 1,
+  "status": "frozen",
+  "canonicalPlan": {
+    "system": "linear",
+    "projectId": "project-demo",
+    "documentId": "document-demo"
+  },
+  "feature": {
+    "name": "Demo cross-repository feature",
+    "objective": "Demonstrate central and repository-scoped execution plans."
+  },
+  "scope": {
+    "included": ["shared contract", "repository-owned implementation"],
+    "excluded": ["automatic agent execution"]
+  },
+  "repositories": [
+    {
+      "id": "frontend-repo",
+      "role": "frontend",
+      "owns": ["frontend implementation"],
+      "requiredSkills": ["frontend-review"],
+      "trustGates": ["frontend tests"]
+    },
+    {
+      "id": "backend-repo",
+      "role": "backend",
+      "owns": ["backend contract"],
+      "requiredSkills": ["backend-review"],
+      "trustGates": ["backend tests"]
+    }
+  ],
+  "sharedDecisions": [
+    {
+      "id": "DEC-001",
+      "decision": "The central plan is authoritative."
+    }
+  ],
+  "crossRepositoryDependencies": [
+    {
+      "id": "DEP-001",
+      "source": "backend-repo",
+      "target": "frontend-repo",
+      "reason": "Frontend consumes the backend contract."
+    }
+  ],
+  "workflow": {
+    "type": "standard",
+    "phases": [
+      { "id": "requirements", "agent": "requirements-agent", "required": true },
+      { "id": "planning", "agent": "planning-agent", "required": true },
+      { "id": "implementation", "agent": "implementation-agent", "required": true },
+      { "id": "review", "agent": "review-agent", "required": true },
+      { "id": "qa", "agent": "qa-agent", "required": true, "rerunReviewAfterChanges": true }
+    ]
+  },
+  "executionOrder": ["backend-repo", "frontend-repo"],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-001",
+      "statement": "The frontend consumes the shared contract.",
+      "owners": ["frontend-repo"],
+      "verification": "Frontend integration test"
+    },
+    {
+      "id": "AC-002",
+      "statement": "The backend exposes the shared contract.",
+      "owners": ["backend-repo"],
+      "verification": "Backend contract test"
+    }
+  ],
+  "artifacts": {
+    "required": ["frozen-feature.md", "execution-plan.yaml", "tickets.md"]
+  },
+  "estimates": {
+    "total": "2-4 days",
+    "buckets": []
+  },
+  "exceptions": [],
+  "freeze": {
+    "confirmedBy": "PlanForge team",
+    "confirmedAt": "2026-08-27T00:00:00Z",
+    "decisionsImmutable": true
+  },
+  "repositoryTickets": [
+    {
+      "repository": "frontend-repo",
+      "title": "Consume the shared contract",
+      "why": "The frontend must implement the confirmed feature scope.",
+      "implementationSlice": "Integrate the shared contract in the frontend repository.",
+      "dependencies": ["backend-repo contract"],
+      "acceptanceCriteria": ["AC-001"],
+      "nonGoals": ["Changing the shared decision"]
+    },
+    {
+      "repository": "backend-repo",
+      "title": "Publish the shared contract",
+      "why": "The backend owns the contract consumed by the frontend.",
+      "implementationSlice": "Implement and test the backend contract.",
+      "dependencies": [],
+      "acceptanceCriteria": ["AC-002"],
+      "nonGoals": ["Frontend implementation"]
+    }
+  ]
+}

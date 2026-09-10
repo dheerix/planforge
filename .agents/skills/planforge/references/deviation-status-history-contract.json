@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Audit history for one PlanForge deviation.",
+  "required": ["plan", "findingId", "initialStatus", "events"],
+  "eventRequired": ["from", "to", "changedAt", "actor", "reason", "evidenceRefs"],
+  "actorRequired": ["type", "id"]
+}

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "1.0",
+  "plan": {
+    "planId": "parked-appraisal-signal-clarity",
+    "planVersion": 2,
+    "canonicalPlan": {
+      "system": "linear",
+      "projectId": "3fd97447-9073-417b-8770-60ce81fe6d23",
+      "projectUrl": "https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview",
+      "documentId": "ae582a65-6eaf-49c7-b707-c02400b9dd2d"
+    }
+  },
+  "sourceArtifacts": {
+    "frozenPlan": "output/parked-appraisal-signal-v2/generated/execution-plan.yaml",
+    "linkedEvidence": "skills/planforge/scripts/fixtures/deviation-tiah-add-to-parked.json",
+    "rules": "skills/planforge/references/deviation-rules.json",
+    "statusModel": "skills/planforge/references/deviation-status-model.json"
+  },
+  "ruleSet": {
+    "schemaVersion": "1.0",
+    "categories": [
+      "contract-drift",
+      "missing-acceptance-coverage",
+      "scope-drift",
+      "deferred-recovery-gap",
+      "lifecycle-recovery-gap"
+    ]
+  },
+  "statusModel": {
+    "schemaVersion": "1.0",
+    "statuses": [
+      "detected",
+      "acknowledged",
+      "resolving",
+      "resolved",
+      "accepted_risk",
+      "dismissed",
+      "blocked",
+      "stale"
+    ],
+    "aliases": {
+      "request_changes": "resolving",
+      "resolved_before_integration": "resolved"
+    }
+  },
+  "evidencePlanIds": [
+    "leads-only-add-to-parked-when-a-user-chooses-it"
+  ],
+  "warnings": [
+    "Evidence item(s) reference related plan leads-only-add-to-parked-when-a-user-chooses-it, not the frozen plan parked-appraisal-signal-clarity; confirm the Linear relationship before posting."
+  ],
+  "deviations": [
+    {
+      "id": "DEV-002",
+      "planId": "leads-only-add-to-parked-when-a-user-chooses-it",
+      "planVersion": 2,
+      "category": "deferred-recovery-gap",
+      "severity": "blocker",
+      "status": "resolving",
+      "summary": "TIAH inspection creation was deferred without persisting the request needed for later Add to Parked recovery.",
+      "owner": "leads-service",
+      "expected": "TIAH does not automatically create or link an active Inspection when the Lead is created, but the inspection request and required data are persisted as inactive or unlinked so Add to Parked can recover and activate it later.",
+      "actual": "The PR removes Inspection creation from the Leads creation flow, but no durable request or inactive inspection data is saved. If the user later chooses Add to Parked, there is nothing to recover.",
+      "impact": [
+        "The product requirement is met for immediate behavior, but the deferred workflow loses the data needed for later recovery.",
+        "A later Add to Parked action cannot reconstruct the original inspection request safely.",
+        "The PR needs a persistence/recovery path before merge."
+      ],
+      "recommendation": "Persist the TIAH inspection request and associated data without linking it as active to the Lead; mark the record inactive/deleted until Add to Parked is explicit, then restore or activate it through the approved recovery path.",
+      "evidenceLinks": [
+        {
+          "label": "PR #412",
+          "url": "https://github.com/kar-dmp/leads-service/pull/412"
+        },
+        {
+          "label": "Leads-only Add to Parked project",
+          "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview"
+        }
+      ],
+      "evidenceRecords": [
+        {
+          "kind": "pull_request",
+          "locator": "PR #412",
+          "url": "https://github.com/kar-dmp/leads-service/pull/412",
+          "repository": "leads-service",
+          "title": "PR #412"
+        },
+        {
+          "kind": "linear",
+          "locator": "leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e",
+          "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview",
+          "title": "Leads-only Add to Parked project"
+        }
+      ],
+      "originalStatus": "request_changes",
+      "rule": {
+        "description": "A deferred workflow loses the durable state required for a later recovery action.",
+        "requiredEvidence": [
+          "expected",
+          "actual",
+          "recommendation"
+        ],
+        "defaultSeverity": "high"
+      }
+    }
+  ],
+  "linearComment": {
+    "path": "output/parked-appraisal-signal-v2/deviations/tiah-add-to-parked/linear-comment.md",
+    "body": "## PlanForge deviation analysis\n\nPlan: parked-appraisal-signal-clarity v2\nCanonical plan: https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview\n\nPlanForge compared the frozen execution plan with the linked implementation evidence below. Linear remains the system of record; this comment is the canonical review output for these findings.\n\n**Provenance warning**\n\n- Evidence item(s) reference related plan leads-only-add-to-parked-when-a-user-chooses-it, not the frozen plan parked-appraisal-signal-clarity; confirm the Linear relationship before posting.\n\n### DEV-002 — TIAH inspection creation was deferred without persisting the request needed for later Add to Parked recovery.\n\n- Category: deferred-recovery-gap\n- Severity: blocker\n- Status: resolving\n- Owner: leads-service\n\n**Expected**\n\nTIAH does not automatically create or link an active Inspection when the Lead is created, but the inspection request and required data are persisted as inactive or unlinked so Add to Parked can recover and activate it later.\n\n**Actual evidence**\n\nThe PR removes Inspection creation from the Leads creation flow, but no durable request or inactive inspection data is saved. If the user later chooses Add to Parked, there is nothing to recover.\n\n**Impact**\n\n- The product requirement is met for immediate behavior, but the deferred workflow loses the data needed for later recovery.\n- A later Add to Parked action cannot reconstruct the original inspection request safely.\n- The PR needs a persistence/recovery path before merge.\n\n**Recommended action**\n\nPersist the TIAH inspection request and associated data without linking it as active to the Lead; mark the record inactive/deleted until Add to Parked is explicit, then restore or activate it through the approved recovery path.\n\n**Evidence**\n\n- [PR #412](https://github.com/kar-dmp/leads-service/pull/412)\n- [Leads-only Add to Parked project](https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview)\n"
+  }
+}

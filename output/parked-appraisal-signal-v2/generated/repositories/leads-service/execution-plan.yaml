@@ -1,0 +1,158 @@
+---
+schemaVersion: '1.0'
+planId: parked-appraisal-signal-clarity
+planVersion: 2
+status: frozen
+canonicalPlan:
+  system: linear
+  projectId: 3fd97447-9073-417b-8770-60ce81fe6d23
+  projectUrl: https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview
+  documentId: ae582a65-6eaf-49c7-b707-c02400b9dd2d
+projection:
+  repository: leads-service
+feature:
+  name: Parked appraisal signal clarity
+  objective: Make appraisal vehicles immediately identifiable and filterable in Parked using a durable seller-side signal.
+scope:
+  included:
+  - Publish LeadAppraisalLinkedV1 after successful self-inspect appraisal creation and linking.
+  - Consume the event in seller-service and correlate by InspectionId.
+  - Maintain InspectionAppraisalCache and denormalize Listing.AppraisalId.
+  - Support inventoryFilter values All, NotInStock, and Appraisal before pagination.
+  - Expose AppraisalId and InStock in the existing listing response.
+  - Render the existing Ignite Appraisal badge and Not in stock presentation.
+  - Validate event ordering, redelivery, replacement cleanup, filtering, UI behavior, and release readiness.
+  - Verify tf-pulsar topic configuration and event flow in the target environment.
+  excluded:
+  - Historical appraisal backfill in this plan version.
+  - Runtime Leads lookups from the Parked read path.
+  - Inspection-api contract changes.
+  - New appraisal-link publication from TIAH, CBB, QuickCapture, or AddToParked flows.
+  - LeadAppraisalUnlinkedV1 or broader appraisal lifecycle synchronization.
+  - Full Parked redesign, search, unrelated fields, and automated stale-record cleanup.
+  - New Ignite component or Ignite package change.
+repositories:
+- id: leads-service
+  path: "../MyLot/leads-service"
+  role: Event producer
+  owns:
+  - Publish LeadAppraisalLinkedV1 from the successful self-inspect path
+  requiredSkills:
+  - dotnet-review
+  - event-contract-review
+  trustGates:
+  - Unit tests pass
+  - Outbox row is persisted
+  - Ordering key is InspectionId
+  linearIssues:
+  - DOS-454
+  pullRequests:
+  - https://github.com/kar-dmp/leads-service/pull/415
+  - https://github.com/kar-dmp/leads-service/pull/416
+  - https://github.com/kar-dmp/leads-service/pull/417
+sharedDecisions:
+- id: DEC-001
+  decision: Linear remains the canonical planning hub; repository artifacts are execution projections.
+- id: DEC-002
+  decision: InspectionId is the cross-service correlation key; LeadId, AppraisalId, and ListingId remain distinct.
+- id: DEC-003
+  decision: inventoryFilter is the canonical listing request field; All omits the query parameter.
+- id: DEC-004
+  decision: AppraisalId is the canonical listing response signal; the UI derives appraisal state from AppraisalId != null.
+- id: DEC-005
+  decision: Existing Ignite badge implementation is reused without package changes.
+- id: DEC-006
+  decision: No historical backfill is included because the current PRD does not require it; this is a tracked follow-up risk.
+- id: DEC-007
+  decision: Projection failures retry through Pulsar processing and do not introduce synchronous Leads lookups into Parked reads.
+crossRepositoryDependencies:
+- id: DEP-002
+  source: tf-pulsar
+  target: leads-service
+  reason: The producer must not be released before the target topic is available.
+- id: DEP-003
+  source: leads-service
+  target: seller-service
+  reason: Seller Service consumes the LeadAppraisalLinkedV1 event contract.
+workflow:
+  type: standard
+  phases:
+  - id: requirements
+    agent: requirements-agent
+    required: true
+    output: requirements.md
+  - id: planning
+    agent: planning-agent
+    required: true
+    dependsOn:
+    - requirements
+    output: plan.md
+  - id: implementation
+    agent: implementation-agent
+    required: true
+    dependsOn:
+    - planning
+  - id: review
+    agent: review-agent
+    required: true
+    dependsOn:
+    - implementation
+  - id: qa
+    agent: qa-agent
+    required: true
+    dependsOn:
+    - review
+    rerunReviewAfterChanges: true
+executionOrder:
+- tf-account-vars
+- tf-pulsar
+- leads-service
+- seller-service
+- seller-ui
+- end-to-end-verification
+acceptanceCriteria:
+- id: AC-1
+  statement: Successful self-inspect appraisal creation and linking queues LeadAppraisalLinkedV1 with InspectionId and AppraisalId.
+  owners:
+  - leads-service
+  verification: Leads unit tests and target-environment event evidence.
+- id: AC-7
+  statement: Topic configuration is verified before producer release, followed by producer, consumer, UI, and end-to-end verification.
+  owners:
+  - tf-account-vars
+  - tf-pulsar
+  - leads-service
+  - seller-service
+  - seller-ui
+  verification: DOS-470 release checklist and DOS-438 evidence.
+artifacts:
+  required:
+  - project-index.md
+  - frozen-feature.md
+  - execution-plan.yaml
+  - repository execution-plan.yaml projections
+  - repository tickets.md packs
+  - project delivery widget html
+estimates:
+  total: 11
+  buckets:
+  - repository: tf-account-vars
+    estimate: 0
+  - repository: tf-pulsar
+    estimate: 1
+  - repository: leads-service
+    estimate: 1
+  - repository: seller-service
+    estimate: 5
+  - repository: seller-ui
+    estimate: 3
+  - repository: integration/release
+    estimate: 2
+exceptions:
+- The older Linear frozen feature document described a runtime Leads lookup and is superseded by the current event-driven project direction.
+- Historical backfill is not included because it is not required by the current PRD; classify this as a follow-up if legacy appraisal records need coverage.
+- tf-pulsar was not available as a local checkout; the user confirmed the topic and event flow are healthy.
+freeze:
+  confirmedBy: user
+  confirmedAt: '2026-08-28T16:54:51-06:00'
+  decisionsImmutable: true

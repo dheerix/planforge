@@ -1,0 +1,16 @@
+{
+  "retrievedAt": "2026-09-07T12:15:00Z",
+  "pullRequests": [
+    {
+      "number": "#2236",
+      "url": "https://github.com/kar-dmp/seller-service/pull/2236",
+      "repository": "seller-service",
+      "title": "Persist and expose appraisal classification",
+      "state": "open",
+      "reviewDecision": "changes_requested",
+      "checks": { "passing": 12, "failing": 1 },
+      "filesChanged": 18,
+      "headSha": "0123456789abcdef0123456789abcdef01234567"
+    }
+  ]
+}

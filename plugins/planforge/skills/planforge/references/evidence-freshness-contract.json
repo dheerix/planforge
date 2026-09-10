@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Freshness metadata required for evidence used in PlanForge comparisons.",
+  "requiredSourceFields": ["id", "retrievedAt"],
+  "retrievedAtFormat": "ISO-8601 UTC",
+  "planIdentity": "Evidence sources must match the frozen planId and planVersion before freshness is evaluated."
+}

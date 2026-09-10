@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "statuses": [
+    "detected",
+    "acknowledged",
+    "resolving",
+    "resolved",
+    "accepted_risk",
+    "dismissed",
+    "blocked",
+    "stale"
+  ],
+  "aliases": {
+    "request_changes": "resolving",
+    "resolved_before_integration": "resolved"
+  },
+  "transitions": {
+    "detected": ["acknowledged", "resolving", "blocked", "dismissed", "stale"],
+    "acknowledged": ["resolving", "accepted_risk", "blocked", "dismissed", "stale"],
+    "resolving": ["resolved", "accepted_risk", "blocked", "stale"],
+    "blocked": ["acknowledged", "resolving", "accepted_risk", "dismissed", "stale"],
+    "resolved": ["stale"],
+    "accepted_risk": ["stale"],
+    "dismissed": ["detected"],
+    "stale": ["detected"]
+  }
+}

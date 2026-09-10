@@ -1,0 +1,27 @@
+{
+  "name": "planforge",
+  "version": "2.0.0",
+  "description": "Linear's developer execution layer: turn frozen project plans into repository-local implementation context, evidence-backed delivery views, and approval-gated follow-up without creating a parallel planning system.",
+  "author": {
+    "name": "PlanForge"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "PlanForge",
+    "shortDescription": "Linear's developer execution layer",
+    "longDescription": "Use Linear as the canonical planning source, then generate repository-local implementation context, cross-repository evidence, deviation analysis, approval-gated delivery state, and a project-scoped tech-lead view without creating a parallel planning system.",
+    "developerName": "PlanForge",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Planning"
+    ],
+    "defaultPrompt": [
+      "Analyze this Linear project and confirm the feature inventory.",
+      "Freeze one feature design from Linear context and repo findings.",
+      "Draft the final Linear docs and implementation tickets for this feature.",
+      "Offer and open the frozen output as a browser-friendly static HTML page."
+    ]
+  }
+}

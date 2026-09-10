@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "id": "CHECK-CONTRACT-001",
+      "category": "contract-drift",
+      "result": "deviation",
+      "summary": "The request field differs from the frozen contract.",
+      "owner": "seller-ui",
+      "status": "request_changes",
+      "expected": "The request uses inventoryFilter.",
+      "actual": "The request uses parkedStatus.",
+      "recommendation": "Align the request serializer to inventoryFilter.",
+      "impact": ["The UI and API can interpret the selected filter differently."],
+      "evidenceLinks": [{"label": "Linear project", "url": "https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview"}],
+      "evidenceRecords": [{"kind": "linear", "locator": "leads-parked-appraisal-signal-clarity-01b0ecc97afa"}]
+    },
+    {
+      "id": "CHECK-SCOPE-001",
+      "category": "scope-drift",
+      "result": "match",
+      "summary": "Scope remains within the frozen boundary."
+    },
+    {
+      "id": "CHECK-ACCEPTANCE-001",
+      "category": "missing-acceptance-coverage",
+      "result": "match",
+      "summary": "Acceptance evidence is complete."
+    },
+    {
+      "id": "CHECK-LIFECYCLE-001",
+      "category": "lifecycle-recovery-gap",
+      "result": "deviation",
+      "summary": "A deferred state lacks a recovery path.",
+      "owner": "leads-service",
+      "status": "request_changes",
+      "expected": "Deferred data remains recoverable until the explicit action occurs.",
+      "actual": "The deferred data is not persisted for later recovery.",
+      "recommendation": "Persist the deferred state and activate it only after the explicit action.",
+      "impact": ["The later workflow cannot safely recover the original request."],
+      "evidenceLinks": [{"label": "PR evidence", "url": "https://github.com/kar-dmp/leads-service/pull/412"}],
+      "evidenceRecords": [{"kind": "pull_request", "locator": "PR #412", "url": "https://github.com/kar-dmp/leads-service/pull/412"}]
+    }
+  ]
+}

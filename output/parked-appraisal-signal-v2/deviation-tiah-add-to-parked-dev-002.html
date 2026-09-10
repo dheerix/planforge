@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DEV-002 · TIAH inspection creation was deferred without persisting the request needed for later Add to Parked recovery. - PlanForge</title>
+    <style>
+      :root { color-scheme: light; --ink:#17324d; --muted:#687b8d; --line:#dce6ee; --surface:#fff; --soft:#f3f7fa; --blue:#1677b8; --red:#b9403b; --amber:#a96c11; --green:#287c57; }
+      * { box-sizing:border-box; }
+      body { margin:0; background:#eef4f8; color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+      main { width:min(900px,calc(100% - 32px)); margin:32px auto; }
+      .topbar { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:18px; }
+      h1 { margin:0; font-size:clamp(24px,4vw,36px); line-height:1.1; }
+      h2 { margin:0 0 8px; font-size:16px; }
+      .eyebrow { color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+      .mode { color:var(--muted); font-size:12px; white-space:nowrap; }
+      .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 24px #294b6410; padding:22px; margin-top:14px; }
+      .meta { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px; }
+      .pill { border-radius:999px; padding:5px 10px; background:var(--soft); color:var(--muted); font-size:12px; font-weight:700; }
+      .pill.blocker { background:#fde8e6; color:var(--red); }.pill.risk { background:#fff2d8; color:var(--amber); }.pill.resolved { background:#e4f5eb; color:var(--green); }
+      .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+      .section { border-top:1px solid var(--line); padding-top:16px; }.section p { margin:0; white-space:pre-wrap; color:#385269; }
+      .links { display:grid; gap:6px; margin:0; padding:0; list-style:none; }.links a { color:var(--blue); overflow-wrap:anywhere; }
+      .error { color:var(--red); }.empty { color:var(--muted); }
+      @media (max-width:640px) { main { width:min(100% - 20px,900px); margin:20px auto; }.grid { grid-template-columns:1fr; }.card { padding:17px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="topbar"><div><div class="eyebrow">PlanForge deviation</div><h1 id="title">Loading…</h1></div><div class="mode" id="mode"></div></div>
+      <section class="card" id="content"><div class="empty">Loading finding…</div></section>
+    </main>
+    <script id="planforge-payload" type="application/json">{"project": {"id": "3fd97447-9073-417b-8770-60ce81fe6d23", "featureId": "parked-appraisal-signal-clarity", "planVersion": 2, "name": "Leads // Parked appraisal signal clarity", "health": "at_risk", "healthDetail": "The event flow is healthy and backend work is in review; seller-ui contract alignment and end-to-end evidence remain open.", "summary": "Deliver a durable appraisal signal from Leads through Seller Service into the Parked UI, with one frozen plan across every repository.", "targetDate": "Sep 3, 2026", "lastSynced": "Aug 28, 2026 at 16:54"}, "deviation": {"id": "DEV-002", "planId": "leads-only-add-to-parked-when-a-user-chooses-it", "category": "deferred-recovery-gap", "severity": "blocker", "status": "resolving", "summary": "TIAH inspection creation was deferred without persisting the request needed for later Add to Parked recovery.", "owner": "leads-service", "expected": "TIAH does not automatically create or link an active Inspection when the Lead is created, but the inspection request and required data are persisted as inactive or unlinked so Add to Parked can recover and activate it later.", "actual": "The PR removes Inspection creation from the Leads creation flow, but no durable request or inactive inspection data is saved. If the user later chooses Add to Parked, there is nothing to recover.", "impact": ["The product requirement is met for immediate behavior, but the deferred workflow loses the data needed for later recovery.", "A later Add to Parked action cannot reconstruct the original inspection request safely.", "The PR needs a persistence/recovery path before merge."], "recommendation": "Persist the TIAH inspection request and associated data without linking it as active to the Lead; mark the record inactive/deleted until Add to Parked is explicit, then restore or activate it through the approved recovery path.", "evidenceLinks": [{"label": "PR #412", "url": "https://github.com/kar-dmp/leads-service/pull/412"}, {"label": "Leads-only Add to Parked project", "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview"}], "evidenceRecords": [{"kind": "pull_request", "locator": "PR #412", "url": "https://github.com/kar-dmp/leads-service/pull/412", "repository": "leads-service", "title": "PR #412"}, {"kind": "linear", "locator": "leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e", "url": "https://linear.app/openlane/project/leads-only-add-to-parked-when-a-user-chooses-it-b88791990c4e/overview", "title": "Leads-only Add to Parked project"}], "originalStatus": "request_changes", "rule": {"description": "A deferred workflow loses the durable state required for a later recovery action.", "requiredEvidence": ["expected", "actual", "recommendation"], "defaultSeverity": "high"}, "findingSet": "tiah-add-to-parked"}}</script>
+    <script>
+      const embedded = JSON.parse(document.getElementById("planforge-payload").textContent);
+      const params = new URLSearchParams(location.search);
+      const liveRequested = params.get("live") === "1";
+      const findingSet = params.get("findingSet") || embedded.deviation?.findingSet;
+      const deviationId = params.get("deviationId") || embedded.deviation?.id;
+      const esc = value => String(value ?? "").replace(/[&<>\"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[char]));
+      const links = value => {
+        if (!Array.isArray(value) || !value.length) return `<div class="empty">None recorded</div>`;
+        return `<ul class="links">${value.map(item => {
+          const object = item && typeof item === "object" ? item : {};
+          const href = typeof item === "string" ? item : (object.url || object.href || object.locator || "");
+          const label = typeof item === "string" ? item : (object.label || object.title || object.locator || object.url || "Evidence");
+          return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noreferrer">${esc(label)}</a>` : esc(label)}</li>`;
+        }).join("")}</ul>`;
+      };
+      function render(deviation, mode) {
+        if (!deviation) { document.getElementById("content").innerHTML = `<div class="error">Finding not found: ${esc(findingSet)}/${esc(deviationId)}</div>`; return; }
+        document.getElementById("mode").textContent = mode === "live" ? "Live API" : "Local snapshot";
+        document.getElementById("title").textContent = `${deviation.id} · ${deviation.summary || "Deviation"}`;
+        document.getElementById("content").innerHTML = `<div class="meta"><span class="pill ${esc(deviation.severity)}">${esc(deviation.severity || "medium")}</span><span class="pill ${esc(deviation.status)}">${esc(deviation.status || "open")}</span><span class="pill">${esc(deviation.owner || "Unassigned")}</span><span class="pill">${esc(deviation.findingSet)}</span></div><div class="grid"><div class="section"><h2>Expected</h2><p>${esc(deviation.expected || "Not recorded")}</p></div><div class="section"><h2>Actual evidence</h2><p>${esc(deviation.actual || "Not recorded")}</p></div><div class="section"><h2>Impact</h2><p>${esc(deviation.impact || "Not recorded")}</p></div><div class="section"><h2>Recommended action</h2><p>${esc(deviation.recommendation || "Not recorded")}</p></div></div><div class="section" style="margin-top:16px"><h2>Evidence</h2>${links(deviation.evidenceLinks)}</div>`;
+      }
+      async function boot() {
+        const live = liveRequested && location.protocol !== "file:";
+        if (live && findingSet && deviationId) {
+          try { const response = await fetch(`/api/deviations/${encodeURIComponent(findingSet)}/${encodeURIComponent(deviationId)}`); if (!response.ok) throw new Error(`API ${response.status}`); const body = await response.json(); render(body.deviation, "live"); return; } catch (error) { document.getElementById("mode").textContent = `Snapshot fallback (${error.message})`; }
+        }
+        render(embedded.deviation, "snapshot");
+      }
+      boot();
+    </script>
+  </body>
+</html>
