@@ -309,6 +309,7 @@
 
       function renderKpis() {
         const tasks = summary.tasks || {};
+        const evidenceTasks = summary.evidenceTasks || {};
         const estimate = summary.estimate || {};
         const prs = summary.prs || {};
         const kpis = [
@@ -316,7 +317,7 @@
           ["Estimate", `${number(estimate.completed)} / ${number(estimate.total)}`, estimate.unit || "points completed"],
           ["Pull requests", `${number(prs.merged)} / ${number(prs.total)}`, `${number(prs.review)} in review · ${number(prs.draft)} draft`],
           ["Blockers", String(number(summary.blockers)), number(summary.blockers) ? "Need attention" : "No active blockers"],
-          ["Target", project.targetDate || "Not set", summary.eta ? `Forecast ${summary.eta}` : "Forecast not available"]
+          ["Evidence plan", `${number(evidenceTasks.completed)} / ${number(evidenceTasks.total)}`, "PlanForge evidence tasks complete"]
         ];
         document.getElementById("kpis").innerHTML = kpis.map(([name, value, detail]) => `<div class="kpi"><div class="kpi-label">${name}</div><div class="kpi-value">${value}</div><div class="kpi-detail">${detail}</div></div>`).join("");
       }
@@ -343,7 +344,7 @@
           <div class="repo-body">
             <div class="progress-row"><span>${label(repo.status || "in_progress", statusLabels)}</span><strong>${percent(stats.progress)}</strong></div>
             <div class="progress-track" role="progressbar" aria-valuenow="${stats.progress}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width: ${stats.progress}%"></div></div>
-            <div class="repo-stats"><div class="repo-stat"><div class="repo-stat-label">Tasks</div><div class="repo-stat-value">${stats.completedTasks}/${stats.totalTasks}</div><div class="repo-stat-detail">complete</div></div><div class="repo-stat"><div class="repo-stat-label">Estimate</div><div class="repo-stat-value">${stats.completedEstimate}/${stats.totalEstimate}</div><div class="repo-stat-detail">${(repo.estimate && repo.estimate.unit) || "points"}</div></div><div class="repo-stat"><div class="repo-stat-label">PRs</div><div class="repo-stat-value">${stats.mergedPrs}/${stats.totalPrs}</div><div class="repo-stat-detail">${stats.reviewPrs} in review</div></div></div>
+            <div class="repo-stats"><div class="repo-stat"><div class="repo-stat-label">Plan tasks</div><div class="repo-stat-value">${stats.completedTasks}/${stats.totalTasks}</div><div class="repo-stat-detail">evidence slice</div></div><div class="repo-stat"><div class="repo-stat-label">Estimate</div><div class="repo-stat-value">${stats.completedEstimate}/${stats.totalEstimate}</div><div class="repo-stat-detail">${(repo.estimate && repo.estimate.unit) || "points"}</div></div><div class="repo-stat"><div class="repo-stat-label">PRs</div><div class="repo-stat-value">${stats.mergedPrs}/${stats.totalPrs}</div><div class="repo-stat-detail">${stats.reviewPrs} in review</div></div></div>
             <div class="feature-list">${featureMarkup}</div>
             ${alerts ? `<div class="repo-alerts">${alerts}</div>` : ""}
           </div>`;

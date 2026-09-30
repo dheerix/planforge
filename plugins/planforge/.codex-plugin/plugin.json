@@ -1,6 +1,6 @@
 {
   "name": "planforge",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Linear's developer execution layer: turn frozen project plans into repository-local implementation context, evidence-backed delivery views, and approval-gated follow-up without creating a parallel planning system.",
   "author": {
     "name": "PlanForge"
