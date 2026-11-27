@@ -75,73 +75,9 @@ approval.
 > one canonical plan, many local implementation projections, and one
 > traceable delivery layer for the people responsible for shipping.
 
-## Real output: Parked appraisal signal
+## Illustrative workflow
 
-Generated from the frozen Linear project:
-
-```text
-output/parked-appraisal-signal-v2/
-├── frozen-feature.md
-├── project-index.md
-├── project-widget-input.json
-├── parked-appraisal-signal-widget.html
-└── generated/
-    ├── execution-plan.yaml
-    └── repositories/
-        ├── leads-service/
-        │   ├── execution-plan.yaml
-        │   └── tickets.md
-        ├── seller-service/
-        │   ├── execution-plan.yaml
-        │   └── tickets.md
-        ├── seller-ui/
-        │   ├── execution-plan.yaml
-        │   └── tickets.md
-        ├── tf-account-vars/
-        │   ├── execution-plan.yaml
-        │   └── tickets.md
-        └── tf-pulsar/
-            ├── execution-plan.yaml
-            └── tickets.md
-```
-
-The same repository projection is copied into the repo that Codex is working in:
-
-```yaml
-# seller-service/.planforge/parked-appraisal-signal-clarity/execution-plan.yaml
-planId: parked-appraisal-signal-clarity
-planVersion: 2
-status: frozen
-projection:
-  repository: seller-service
-repositories:
-  - id: seller-service
-    role: Projection and listing API
-    linearIssues: [DOS-455]
-    pullRequests:
-      - https://github.com/kar-dmp/seller-service/pull/2236
-crossRepositoryDependencies:
-  - source: leads-service
-    target: seller-service
-    reason: Seller Service consumes the LeadAppraisalLinkedV1 event contract.
-```
-
-The accompanying ticket pack is immediately actionable:
-
-```markdown
-# Parked appraisal signal clarity — seller-service Tickets
-
-## Ticket 1 — Persist and expose appraisal classification
-Why: Parked must classify listings without runtime Leads lookups.
-Slice: Consume LeadAppraisalLinkedV1, maintain Listing.AppraisalId,
-       filter by inventoryFilter before pagination.
-Acceptance: AC-2, AC-3, AC-4, AC-7, AC-8
-Non-goals: Inspection-api changes, historical backfill, unlink events
-```
-
-Tech-lead result: `Plan v2 | 5 repos | 64% complete | 4/5 PRs merged | 1 blocker`.
-
-Example: [Parked appraisal signal widget](output/parked-appraisal-signal-v2/parked-appraisal-signal-widget.html)
+Consider a fictional order fulfillment feature spanning an order service, inventory service, and storefront UI. A frozen plan defines the event contract, stock reservation behavior, acceptance criteria, and repository dependencies. Each repository receives its own execution plan and ticket pack. The delivery view aggregates evidence and highlights deviations. This is a synthetic illustration, not a customer deployment.
 
 ## Three stages
 
@@ -177,9 +113,7 @@ This renders the local project widget from `project-widget-input.json`.
 
 ## Ways to use PlanForge
 
-PlanForge is project-scoped: one output directory and one tech-lead view per
-frozen Linear project. Parked appraisal and TIAH are only example fixtures.
-Users interact with PlanForge through Codex prompts; the skill runs the
+PlanForge is project-scoped: one output directory and one tech-lead view per frozen Linear project. Users interact with PlanForge through Codex prompts; the skill runs the
 underlying renderers, validators, and adapters internally.
 
 | Ask Codex | Result |
@@ -196,10 +130,6 @@ The dashboard is the canonical human-facing view. Static HTML is useful for
 audit and sharing; live mode refreshes the same project-scoped view from the
 local read-only API. Standalone deviation HTML files are optional generated
 artifacts, not separate project views.
-
-See the complete end-to-end [TIAH to appraisal-signal user story](docs/user-stories/tiah-to-appraisal.md)
-for the developer, tech-lead, and manager workflow across two related but
-separate Linear projects.
 
 For maintainers developing the skill itself, the internal scripts and direct
 commands are documented below. They are not required for normal Codex use.
@@ -224,17 +154,6 @@ environment must allow loopback socket binding. All Linear, pull-request, and
 repository scenarios used by the suite are checked-in fixtures; the test run
 does not require external credentials or network access.
 
-Validate the checked-in Parked Appraisal plan and all repository projections:
-
-```bash
-ruby skills/planforge/scripts/validate_execution_plan.rb \
-  output/parked-appraisal-signal-v2/generated/execution-plan.yaml
-
-ruby skills/planforge/scripts/validate_execution_plan_set.rb \
-  --central output/parked-appraisal-signal-v2/generated/execution-plan.yaml \
-  --projections output/parked-appraisal-signal-v2/generated/repositories
-```
-
 Exercise deterministic freeze generation without touching the checked-in
 fixture:
 
@@ -256,12 +175,12 @@ For a read-only local API/dashboard over the checked-in example, run:
 
 ```bash
 python3 skills/planforge/scripts/serve_planforge.py \
-  --plan-dir output/parked-appraisal-signal-v2 \
+  --plan-dir output/<feature> \
   --host 127.0.0.1 \
   --port 8080
 ```
 
-Then open `http://127.0.0.1:8080/parked-appraisal-signal-widget.html`.
+Then open `http://127.0.0.1:8080/<project-widget>.html`.
 Pass `--auth-token <token>` when testing authenticated API access. This server
 is a local development surface, not a production deployment configuration.
 
@@ -285,7 +204,7 @@ slice. Deviation analysis is deterministic and does not post to Linear:
 ```bash
 ruby skills/planforge/scripts/analyze_deviations.rb \
   --plan output/<feature>/generated/execution-plan.yaml \
-  --evidence skills/planforge/scripts/fixtures/deviation-tiah-add-to-parked.json \
+  --evidence skills/planforge/scripts/fixtures/<structured-evidence>.json \
   --output-dir output/<feature>/deviations/<finding-set>
 ```
 
@@ -398,7 +317,7 @@ dynamic payload without starting a server.
 Open the widget in live mode when served by PlanForge:
 
 ```text
-http://127.0.0.1:8080/parked-appraisal-signal-widget.html?live=1
+http://127.0.0.1:8080/<project-widget>.html?live=1
 ```
 
 Render or open a generic deviation detail page for any finding set and ID:
@@ -408,12 +327,6 @@ python3 skills/planforge/scripts/render_deviation_detail.py \
   --plan-dir output/<feature> \
   --finding-set <finding-set> \
   --deviation-id <deviation-id>
-```
-
-For the included TIAH fixture, open:
-
-```text
-http://127.0.0.1:8080/deviation-tiah-add-to-parked-dev-002.html?live=1
 ```
 
 Opening the file directly, or omitting `live=1`, keeps the embedded static
@@ -437,13 +350,6 @@ Pass the generated analysis to either read-only presentation renderer with
 `--deviation-analysis` to populate its deviations panel. The renderer checks
 that the analysis `planId` and `planVersion` match the frozen payload before
 embedding it.
-
-Checked-in example output:
-
-- [Deviation analysis](output/parked-appraisal-signal-v2/deviations/tiah-add-to-parked/deviation-analysis.json)
-- [Linear comment](output/parked-appraisal-signal-v2/deviations/tiah-add-to-parked/linear-comment.md)
-- [Parked contract-drift analysis](output/parked-appraisal-signal-v2/deviations/parked-contract-drift/deviation-analysis.json)
-- [Parked contract-drift Linear comment](output/parked-appraisal-signal-v2/deviations/parked-contract-drift/linear-comment.md)
 
 ## Fast path from chat
 
