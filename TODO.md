@@ -1,7 +1,7 @@
 # PlanForge implementation roadmap
 
-PlanForge remains generic. Parked appraisal and TIAH are validation fixtures,
-not product-specific workflow branches.
+PlanForge remains generic. The checked-in ShopFlow order-fulfillment scenario is
+explicitly synthetic validation data, not a product-specific workflow branch.
 
 ## Completed
 
@@ -95,7 +95,7 @@ scope, priority, and issues.
 Acceptance criteria:
 
 - A user can ask PlanForge to open a workspace and receive a project index.
-- A user can select TIAH or appraisal and land in the correct existing view.
+- A user can select any discovered synthetic project and land in its existing view.
 - Each project retains its own `planId`, `planVersion`, SQLite state, findings,
   status history, and approval audit.
 - Missing or stale projects are clearly marked rather than silently omitted.

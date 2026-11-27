@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1.0",
+  "plan": {
+    "planId": "shopflow-order-fulfillment",
+    "planVersion": 2,
+    "canonicalPlan": {
+      "system": "linear",
+      "projectId": "00000000-0000-4000-8000-000000000001",
+      "projectUrl": "https://linear.example.invalid/shopflow/project/order-fulfillment",
+      "documentId": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  "sourceArtifacts": {
+    "frozenPlan": "output/shopflow-order-fulfillment-v2/generated/execution-plan.yaml",
+    "linkedEvidence": "skills/planforge/scripts/fixtures/deviation-inventory-reservation-recovery.json",
+    "rules": "skills/planforge/references/deviation-rules.json",
+    "statusModel": "skills/planforge/references/deviation-status-model.json"
+  },
+  "ruleSet": {
+    "schemaVersion": "1.0",
+    "categories": [
+      "contract-drift",
+      "missing-acceptance-coverage",
+      "scope-drift",
+      "deferred-recovery-gap",
+      "lifecycle-recovery-gap"
+    ]
+  },
+  "statusModel": {
+    "schemaVersion": "1.0",
+    "statuses": [
+      "detected",
+      "acknowledged",
+      "resolving",
+      "resolved",
+      "accepted_risk",
+      "dismissed",
+      "blocked",
+      "stale"
+    ],
+    "aliases": {
+      "request_changes": "resolving",
+      "resolved_before_integration": "resolved"
+    }
+  },
+  "evidencePlanIds": [
+    "shopflow-inventory-reservation-recovery"
+  ],
+  "warnings": [
+    "Evidence item(s) reference related plan shopflow-inventory-reservation-recovery, not the frozen plan shopflow-order-fulfillment; confirm the Linear relationship before posting."
+  ],
+  "deviations": [
+    {
+      "id": "DEV-002",
+      "planId": "shopflow-inventory-reservation-recovery",
+      "planVersion": 2,
+      "synthetic": true,
+      "category": "deferred-recovery-gap",
+      "severity": "blocker",
+      "status": "resolving",
+      "summary": "A synthetic inventory reservation was deferred without persisting the request needed for restock recovery.",
+      "owner": "inventory-service",
+      "expected": "When stock is unavailable, the fictional reservation request remains durable and unfulfilled so a later restock event can resume it idempotently.",
+      "actual": "The synthetic pull request emits a deferred result but discards the reservation request, leaving no durable work item to recover after restock.",
+      "impact": [
+        "The immediate deferred response works, but the fictional workflow loses the data needed for recovery.",
+        "A later restock event cannot reconstruct the original reservation safely.",
+        "The synthetic change needs a persistence and recovery path before integration."
+      ],
+      "recommendation": "Persist the fictional reservation request with a deferred state, retain its orderId idempotency key, and resume it only after an explicit restock event.",
+      "evidenceLinks": [
+        {
+          "label": "Synthetic PR #205",
+          "url": "https://github.example.invalid/shopflow/inventory-service/pull/205"
+        },
+        {
+          "label": "Synthetic ShopFlow recovery project",
+          "url": "https://linear.example.invalid/shopflow/project/inventory-reservation-recovery"
+        }
+      ],
+      "evidenceRecords": [
+        {
+          "kind": "pull_request",
+          "locator": "PR #205",
+          "url": "https://github.example.invalid/shopflow/inventory-service/pull/205",
+          "repository": "inventory-service",
+          "title": "Synthetic PR #205"
+        },
+        {
+          "kind": "linear",
+          "locator": "shopflow-inventory-reservation-recovery",
+          "url": "https://linear.example.invalid/shopflow/project/inventory-reservation-recovery",
+          "title": "Synthetic ShopFlow inventory recovery project"
+        }
+      ],
+      "originalStatus": "request_changes",
+      "rule": {
+        "description": "A deferred workflow loses the durable state required for a later recovery action.",
+        "requiredEvidence": [
+          "expected",
+          "actual",
+          "recommendation"
+        ],
+        "defaultSeverity": "high"
+      }
+    }
+  ],
+  "linearComment": {
+    "path": "output/shopflow-order-fulfillment-v2/deviations/inventory-reservation-recovery/linear-comment.md",
+    "body": "## PlanForge deviation analysis\n\nPlan: shopflow-order-fulfillment v2\nCanonical plan: https://linear.example.invalid/shopflow/project/order-fulfillment\n\nPlanForge compared the frozen execution plan with the linked implementation evidence below. Linear remains the system of record; this comment is the canonical review output for these findings.\n\n**Provenance warning**\n\n- Evidence item(s) reference related plan shopflow-inventory-reservation-recovery, not the frozen plan shopflow-order-fulfillment; confirm the Linear relationship before posting.\n\n### DEV-002 — A synthetic inventory reservation was deferred without persisting the request needed for restock recovery.\n\n- Category: deferred-recovery-gap\n- Severity: blocker\n- Status: resolving\n- Owner: inventory-service\n\n**Expected**\n\nWhen stock is unavailable, the fictional reservation request remains durable and unfulfilled so a later restock event can resume it idempotently.\n\n**Actual evidence**\n\nThe synthetic pull request emits a deferred result but discards the reservation request, leaving no durable work item to recover after restock.\n\n**Impact**\n\n- The immediate deferred response works, but the fictional workflow loses the data needed for recovery.\n- A later restock event cannot reconstruct the original reservation safely.\n- The synthetic change needs a persistence and recovery path before integration.\n\n**Recommended action**\n\nPersist the fictional reservation request with a deferred state, retain its orderId idempotency key, and resume it only after an explicit restock event.\n\n**Evidence**\n\n- [Synthetic PR #205](https://github.example.invalid/shopflow/inventory-service/pull/205)\n- [Synthetic ShopFlow recovery project](https://linear.example.invalid/shopflow/project/inventory-reservation-recovery)\n"
+  }
+}

@@ -104,22 +104,22 @@ Dir.mktmpdir("planforge-execution-plan-test") do |directory|
 
   scenarios = {
     "stale plan version" => lambda {
-      path = File.join(projections, "frontend-repo", "execution-plan.yaml")
+      path = File.join(projections, "storefront-ui", "execution-plan.yaml")
       plan = YAML.safe_load(File.read(path))
-      plan["planVersion"] = 2
+      plan["planVersion"] = 1
       File.write(path, plan.to_yaml)
     },
     "missing repository projection" => lambda {
-      FileUtils.rm(File.join(projections, "backend-repo", "execution-plan.yaml"))
+      FileUtils.rm(File.join(projections, "inventory-service", "execution-plan.yaml"))
     },
     "acceptance criterion assigned to wrong repository" => lambda {
-      path = File.join(projections, "frontend-repo", "execution-plan.yaml")
+      path = File.join(projections, "storefront-ui", "execution-plan.yaml")
       plan = YAML.safe_load(File.read(path))
       plan["acceptanceCriteria"] << { "id" => "AC-002", "verification" => "wrong owner" }
       File.write(path, plan.to_yaml)
     },
     "unknown dependency" => lambda {
-      path = File.join(projections, "frontend-repo", "execution-plan.yaml")
+      path = File.join(projections, "storefront-ui", "execution-plan.yaml")
       plan = YAML.safe_load(File.read(path))
       plan["crossRepositoryDependencies"] << { "id" => "DEP-404" }
       File.write(path, plan.to_yaml)
@@ -127,7 +127,7 @@ Dir.mktmpdir("planforge-execution-plan-test") do |directory|
     "duplicate repository projection" => lambda {
       duplicate = File.join(projections, "duplicate-repo")
       FileUtils.mkdir_p(duplicate)
-      FileUtils.cp(File.join(projections, "frontend-repo", "execution-plan.yaml"), File.join(duplicate, "execution-plan.yaml"))
+      FileUtils.cp(File.join(projections, "storefront-ui", "execution-plan.yaml"), File.join(duplicate, "execution-plan.yaml"))
     }
   }
 

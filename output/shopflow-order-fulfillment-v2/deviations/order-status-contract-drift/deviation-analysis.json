@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "plan": {
+    "planId": "shopflow-order-fulfillment",
+    "planVersion": 2,
+    "canonicalPlan": {
+      "system": "linear",
+      "projectId": "00000000-0000-4000-8000-000000000001",
+      "projectUrl": "https://linear.example.invalid/shopflow/project/order-fulfillment",
+      "documentId": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  "sourceArtifacts": {
+    "frozenPlan": "output/shopflow-order-fulfillment-v2/generated/execution-plan.yaml",
+    "linkedEvidence": "skills/planforge/scripts/fixtures/deviation-order-status-contract-drift.json",
+    "rules": "skills/planforge/references/deviation-rules.json",
+    "statusModel": "skills/planforge/references/deviation-status-model.json"
+  },
+  "ruleSet": {
+    "schemaVersion": "1.0",
+    "categories": [
+      "contract-drift",
+      "missing-acceptance-coverage",
+      "scope-drift",
+      "deferred-recovery-gap",
+      "lifecycle-recovery-gap"
+    ]
+  },
+  "statusModel": {
+    "schemaVersion": "1.0",
+    "statuses": [
+      "detected",
+      "acknowledged",
+      "resolving",
+      "resolved",
+      "accepted_risk",
+      "dismissed",
+      "blocked",
+      "stale"
+    ],
+    "aliases": {
+      "request_changes": "resolving",
+      "resolved_before_integration": "resolved"
+    }
+  },
+  "evidencePlanIds": [
+    "shopflow-order-fulfillment"
+  ],
+  "warnings": [
+
+  ],
+  "deviations": [
+    {
+      "id": "DEV-001",
+      "planId": "shopflow-order-fulfillment",
+      "planVersion": 2,
+      "synthetic": true,
+      "category": "contract-drift",
+      "severity": "blocker",
+      "status": "resolved",
+      "summary": "The synthetic storefront used legacyStatus while the frozen ShopFlow contract defines orderStatus.",
+      "owner": "storefront-ui",
+      "expected": "The storefront serializes orderStatus with pending, reserved, deferred, and cancelled values matching the order-service contract.",
+      "actual": "Synthetic repository evidence showed the storefront request model serializing legacyStatus while the frozen API contract uses orderStatus.",
+      "impact": [
+        "The fictional UI and API could interpret the selected filter differently.",
+        "Synthetic integration tests could pass within one repository while the cross-repository contract remains incompatible."
+      ],
+      "recommendation": "Align the storefront serializer and tests to orderStatus, retain the existing presentation behavior, and verify the synthetic end-to-end request contract.",
+      "evidenceLinks": [
+        {
+          "label": "Synthetic ShopFlow project",
+          "url": "https://linear.example.invalid/shopflow/project/order-fulfillment"
+        }
+      ],
+      "evidenceSources": [
+        "output/shopflow-order-fulfillment-v2/frozen-feature.md",
+        "output/shopflow-order-fulfillment-v2/project-index.md"
+      ],
+      "evidenceRecords": [
+        {
+          "kind": "linear",
+          "locator": "shopflow-order-fulfillment",
+          "url": "https://linear.example.invalid/shopflow/project/order-fulfillment",
+          "title": "Synthetic ShopFlow order fulfillment project"
+        },
+        {
+          "kind": "local",
+          "locator": "output/shopflow-order-fulfillment-v2/frozen-feature.md",
+          "path": "output/shopflow-order-fulfillment-v2/frozen-feature.md",
+          "line": 18
+        }
+      ],
+      "originalStatus": "resolved_before_integration",
+      "rule": {
+        "description": "Frozen request, response, event, or terminology contract differs from implementation evidence.",
+        "requiredEvidence": [
+          "expected",
+          "actual",
+          "recommendation"
+        ],
+        "defaultSeverity": "high"
+      }
+    }
+  ],
+  "linearComment": {
+    "path": "output/shopflow-order-fulfillment-v2/deviations/order-status-contract-drift/linear-comment.md",
+    "body": "## PlanForge deviation analysis\n\nPlan: shopflow-order-fulfillment v2\nCanonical plan: https://linear.example.invalid/shopflow/project/order-fulfillment\n\nPlanForge compared the frozen execution plan with the linked implementation evidence below. Linear remains the system of record; this comment is the canonical review output for these findings.\n\n### DEV-001 — The synthetic storefront used legacyStatus while the frozen ShopFlow contract defines orderStatus.\n\n- Category: contract-drift\n- Severity: blocker\n- Status: resolved\n- Owner: storefront-ui\n\n**Expected**\n\nThe storefront serializes orderStatus with pending, reserved, deferred, and cancelled values matching the order-service contract.\n\n**Actual evidence**\n\nSynthetic repository evidence showed the storefront request model serializing legacyStatus while the frozen API contract uses orderStatus.\n\n**Impact**\n\n- The fictional UI and API could interpret the selected filter differently.\n- Synthetic integration tests could pass within one repository while the cross-repository contract remains incompatible.\n\n**Recommended action**\n\nAlign the storefront serializer and tests to orderStatus, retain the existing presentation behavior, and verify the synthetic end-to-end request contract.\n\n**Evidence**\n\n- [Synthetic ShopFlow project](https://linear.example.invalid/shopflow/project/order-fulfillment)\n"
+  }
+}

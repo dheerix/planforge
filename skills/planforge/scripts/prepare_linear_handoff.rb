@@ -10,6 +10,15 @@ def fail!(message)
   exit 1
 end
 
+def portable_path(path)
+  expanded = File.expand_path(path)
+  working_directory = File.expand_path(Dir.pwd)
+  return "." if expanded == working_directory
+
+  prefix = "#{working_directory}#{File::SEPARATOR}"
+  expanded.start_with?(prefix) ? expanded.delete_prefix(prefix) : File.basename(expanded)
+end
+
 options = {}
 OptionParser.new do |parser|
   parser.banner = "Usage: prepare_linear_handoff.rb --analysis deviation-analysis.json --output-dir OUTPUT_DIR"
@@ -55,7 +64,7 @@ handoff = {
   },
   "comment" => {
     "body" => comment.fetch("body"),
-    "sourceAnalysis" => analysis_path
+    "sourceAnalysis" => portable_path(analysis_path)
   },
   "summary" => {
     "deviations" => deviations.length,

@@ -78,21 +78,22 @@ source_files.each do |relative|
   end
 end
 
-central = File.join(REPO_ROOT, "output", "parked-appraisal-signal-v2", "generated", "execution-plan.yaml")
-projections = File.join(REPO_ROOT, "output", "parked-appraisal-signal-v2", "generated", "repositories")
+plan_dir = File.join(REPO_ROOT, "output", "shopflow-order-fulfillment-v2")
+central = File.join(plan_dir, "generated", "execution-plan.yaml")
+projections = File.join(plan_dir, "generated", "repositories")
 expect_success(VALIDATOR, "--central", central, "--projections", projections)
 
-durable_output = File.join(REPO_ROOT, "output", "parked-appraisal-signal-v2", "deviations", "tiah-add-to-parked")
+durable_output = File.join(plan_dir, "deviations", "inventory-reservation-recovery")
 durable_analysis = File.join(durable_output, "deviation-analysis.json")
 durable_comment = File.join(durable_output, "linear-comment.md")
 fail!("missing durable deviation analysis at #{durable_analysis}") unless File.file?(durable_analysis)
 fail!("missing durable Linear comment at #{durable_comment}") unless File.file?(durable_comment)
 durable_payload = JSON.parse(File.read(durable_analysis))
-fail!("durable analysis has the wrong plan identity") unless durable_payload.dig("plan", "planId") == "parked-appraisal-signal-clarity"
-fail!("durable analysis omitted provenance warning") unless durable_payload.fetch("warnings").any? { |warning| warning.include?("leads-only-add-to-parked") }
+fail!("durable analysis has the wrong plan identity") unless durable_payload.dig("plan", "planId") == "shopflow-order-fulfillment"
+fail!("durable analysis omitted provenance warning") unless durable_payload.fetch("warnings").any? { |warning| warning.include?("shopflow-inventory-reservation-recovery") }
 fail!("durable analysis omitted rule-set metadata") unless durable_payload.dig("ruleSet", "categories").include?("contract-drift")
 fail!("durable analysis omitted status model") unless durable_payload.dig("statusModel", "statuses").include?("resolving")
-contract_fixture = File.join(source_root, "scripts", "fixtures", "deviation-parked-contract-drift.json")
+contract_fixture = File.join(source_root, "scripts", "fixtures", "deviation-order-status-contract-drift.json")
 contract_output = Dir.mktmpdir("planforge-contract-test")
 at_exit { FileUtils.remove_entry(contract_output) if File.exist?(contract_output) }
 expect_success(ANALYZER, "--plan", central, "--evidence", contract_fixture, "--output-dir", contract_output)
@@ -122,8 +123,8 @@ end
 Dir.mktmpdir("planforge-render-test") do |directory|
   frozen_payload_path = File.join(directory, "frozen-output.json")
   File.write(frozen_payload_path, JSON.pretty_generate(
-    "planName" => "Parked appraisal signal clarity",
-    "executionPlan" => { "planId" => "parked-appraisal-signal-clarity", "planVersion" => 2 },
+    "planName" => "ShopFlow order fulfillment (synthetic)",
+    "executionPlan" => { "planId" => "shopflow-order-fulfillment", "planVersion" => 2 },
     "deviations" => []
   ))
   frozen_html = File.join(directory, "frozen-output.html")
@@ -133,14 +134,14 @@ Dir.mktmpdir("planforge-render-test") do |directory|
   fail!("frozen renderer omitted deviation analysis metadata") unless rendered_frozen.include?("deviationAnalysis")
 
   widget_html = File.join(directory, "project-widget.html")
-  expect_python_success(WIDGET_RENDERER, "--plan-dir", File.join(REPO_ROOT, "output", "parked-appraisal-signal-v2"), "--output", widget_html, "--deviation-analysis", File.join(contract_output, "deviation-analysis.json"))
+  expect_python_success(WIDGET_RENDERER, "--plan-dir", plan_dir, "--output", widget_html, "--deviation-analysis", File.join(contract_output, "deviation-analysis.json"))
   rendered_widget = File.read(widget_html)
-  fail!("widget renderer omitted deviation summary") unless rendered_widget.include?("Parked filtering used parkedStatus")
+  fail!("widget renderer omitted deviation summary") unless rendered_widget.include?("synthetic storefront used legacyStatus")
   fail!("widget did not include live API mode") unless rendered_widget.include?("/api/project") && rendered_widget.include?("liveRequested")
   fail!("widget did not include connected deviation detail") unless rendered_widget.include?("selectDeviation") && rendered_widget.include?("deviation-detail-panel")
 
   detail_html = File.join(directory, "deviation-detail.html")
-  expect_python_success(DEVIATION_RENDERER, "--plan-dir", File.join(REPO_ROOT, "output", "parked-appraisal-signal-v2"), "--finding-set", "tiah-add-to-parked", "--deviation-id", "DEV-002", "--output", detail_html)
+  expect_python_success(DEVIATION_RENDERER, "--plan-dir", plan_dir, "--finding-set", "inventory-reservation-recovery", "--deviation-id", "DEV-002", "--output", detail_html)
   rendered_detail = File.read(detail_html)
   fail!("deviation renderer omitted finding id") unless rendered_detail.include?("DEV-002")
   fail!("deviation renderer omitted live API mode") unless rendered_detail.include?("/api/deviations/") && rendered_detail.include?("liveRequested")
@@ -148,7 +149,7 @@ end
 
 Dir.mktmpdir("planforge-foundation-test") do |directory|
   output_dir = File.join(directory, "deviations")
-  evidence = File.join(source_root, "scripts", "fixtures", "deviation-tiah-add-to-parked.json")
+  evidence = File.join(source_root, "scripts", "fixtures", "deviation-inventory-reservation-recovery.json")
   expect_success(ANALYZER, "--plan", central, "--evidence", evidence, "--output-dir", output_dir)
 
   analysis_path = File.join(output_dir, "deviation-analysis.json")
@@ -157,14 +158,14 @@ Dir.mktmpdir("planforge-foundation-test") do |directory|
   fail!("missing linear-comment.md") unless File.file?(comment_path)
 
   analysis = JSON.parse(File.read(analysis_path))
-  fail!("analysis lost plan identity") unless analysis.dig("plan", "planId") == "parked-appraisal-signal-clarity"
+  fail!("analysis lost plan identity") unless analysis.dig("plan", "planId") == "shopflow-order-fulfillment"
   fail!("analysis did not preserve evidence") unless analysis.dig("deviations", 0, "id") == "DEV-002"
   fail!("legacy status was not normalized") unless analysis.dig("deviations", 0, "status") == "resolving"
   fail!("legacy status was not preserved") unless analysis.dig("deviations", 0, "originalStatus") == "request_changes"
   fail!("analysis did not preserve typed evidence records") unless analysis.dig("deviations", 0, "evidenceRecords", 0, "kind") == "pull_request"
   comment = File.read(comment_path)
-  fail!("comment omitted canonical plan reference") unless comment.include?("parked-appraisal-signal-clarity")
-  fail!("comment omitted linked PR evidence") unless comment.include?("github.com/kar-dmp/leads-service/pull/412")
+  fail!("comment omitted canonical plan reference") unless comment.include?("shopflow-order-fulfillment")
+  fail!("comment omitted linked PR evidence") unless comment.include?("github.example.invalid/shopflow/inventory-service/pull/205")
 
   malformed = File.join(directory, "malformed-evidence.json")
   malformed_payload = JSON.parse(File.read(evidence))
@@ -208,19 +209,19 @@ Dir.mktmpdir("planforge-foundation-test") do |directory|
   linear_fixture = File.join(source_root, "scripts", "fixtures", "linear-evidence.json")
   expect_success(LINEAR_EVIDENCE, "--plan", central, "--input", linear_fixture, "--output", linear_output)
   linear_evidence = JSON.parse(File.read(linear_output))
-  fail!("Linear evidence lost project identity") unless linear_evidence.dig("canonicalPlan", "projectId") == "3fd97447-9073-417b-8770-60ce81fe6d23"
-  fail!("Linear evidence omitted issue record") unless linear_evidence.dig("evidenceRecords").any? { |record| record["locator"] == "DOS-439" }
+  fail!("Linear evidence lost project identity") unless linear_evidence.dig("canonicalPlan", "projectId") == "00000000-0000-4000-8000-000000000001"
+  fail!("Linear evidence omitted issue record") unless linear_evidence.dig("evidenceRecords").any? { |record| record["locator"] == "SHOP-103" }
 
   pull_request_output = File.join(directory, "pull-request-evidence.json")
   pull_request_fixture = File.join(source_root, "scripts", "fixtures", "pull-request-evidence.json")
   expect_success(PULL_REQUEST_EVIDENCE, "--plan", central, "--input", pull_request_fixture, "--output", pull_request_output)
   pull_request_evidence = JSON.parse(File.read(pull_request_output))
-  fail!("PR evidence lost repository") unless pull_request_evidence.dig("evidenceRecords", 0, "repository") == "seller-service"
+  fail!("PR evidence lost repository") unless pull_request_evidence.dig("evidenceRecords", 0, "repository") == "inventory-service"
   fail!("PR evidence omitted review state") unless pull_request_evidence.dig("pullRequests", 0, "reviewDecision") == "changes_requested"
 
   unlinked_pull_request = File.join(directory, "unlinked-pr.json")
   File.write(unlinked_pull_request, JSON.pretty_generate(
-    "pullRequests" => [{ "url" => "https://github.com/example/unknown/pull/1", "repository" => "unknown" }]
+    "pullRequests" => [{ "url" => "https://github.example.invalid/shopflow/unknown/pull/1", "repository" => "unknown" }]
   ))
   expect_failure("unlinked pull request", PULL_REQUEST_EVIDENCE, "--plan", central, "--input", unlinked_pull_request, "--output", File.join(directory, "invalid-pr.json"))
 
@@ -245,7 +246,7 @@ Dir.mktmpdir("planforge-foundation-test") do |directory|
   fail!("unified input omitted source reference") unless unified_payload.dig("checks", 0, "sourceIds") == ["linear"]
   freshness_fixture = File.join(directory, "freshness-input.json")
   File.write(freshness_fixture, JSON.pretty_generate(
-    "plan" => { "planId" => "parked-appraisal-signal-clarity", "planVersion" => 2 },
+    "plan" => { "planId" => "shopflow-order-fulfillment", "planVersion" => 2 },
     "sources" => [{ "id" => "linear", "retrievedAt" => "2026-09-07T12:00:00Z" }]
   ))
   expect_success(EVIDENCE_FRESHNESS, "--input", freshness_fixture, "--as-of", "2026-09-07T12:30:00Z", "--max-age-hours", "2")
@@ -258,46 +259,46 @@ Dir.mktmpdir("planforge-foundation-test") do |directory|
   history_path = File.join(directory, "status-history.json")
   File.write(history_path, JSON.pretty_generate(
     "schemaVersion" => "1.0",
-    "plan" => { "planId" => "parked-appraisal-signal-clarity", "planVersion" => 2 },
+    "plan" => { "planId" => "shopflow-order-fulfillment", "planVersion" => 2 },
     "findingId" => "DEV-002",
     "initialStatus" => "detected",
     "events" => [
-      { "from" => "detected", "to" => "resolving", "changedAt" => "2026-09-07T12:00:00Z", "actor" => { "type" => "user", "id" => "tech-lead" }, "reason" => "Owner has started the recovery work.", "evidenceRefs" => ["PR-412"] }
+      { "from" => "detected", "to" => "resolving", "changedAt" => "2026-09-07T12:00:00Z", "actor" => { "type" => "user", "id" => "synthetic-reviewer" }, "reason" => "The fictional owner has started recovery work.", "evidenceRefs" => ["PR-205"] }
     ]
   ))
   expect_success(STATUS_HISTORY, "--analysis", durable_analysis, "--history", history_path)
 
   control_root = File.join(directory, "control-plane")
-  initialized = JSON.parse(expect_python_success(PROJECT_INITIALIZER, "--workspace-root", control_root, "--plan-id", "parked-appraisal-signal-clarity", "--plan-version", "2", "--project-id", "linear-project"))
+  initialized = JSON.parse(expect_python_success(PROJECT_INITIALIZER, "--workspace-root", control_root, "--plan-id", "shopflow-order-fulfillment", "--plan-version", "2", "--project-id", "synthetic-linear-project"))
   fail!("project initializer omitted database") unless initialized["database"].end_with?("/planforge.sqlite3") && File.file?(initialized["database"])
   fail!("project initializer omitted workspace") unless File.file?(File.join(control_root, ".planforge", ".gitignore"))
-  expect_python_success(PROJECT_INITIALIZER, "--workspace-root", control_root, "--plan-id", "parked-appraisal-signal-clarity", "--plan-version", "2", "--project-id", "linear-project")
-  expect_python_failure("project plan version conflict", PROJECT_INITIALIZER, "--workspace-root", control_root, "--plan-id", "parked-appraisal-signal-clarity", "--plan-version", "3")
+  expect_python_success(PROJECT_INITIALIZER, "--workspace-root", control_root, "--plan-id", "shopflow-order-fulfillment", "--plan-version", "2", "--project-id", "synthetic-linear-project")
+  expect_python_failure("project plan version conflict", PROJECT_INITIALIZER, "--workspace-root", control_root, "--plan-id", "shopflow-order-fulfillment", "--plan-version", "3")
   database = initialized.fetch("database")
-  record = ->(operation, payload) { expect_python_success(STATE_RECORDER, "--database", database, "--plan-id", "parked-appraisal-signal-clarity", "--plan-version", "2", "--operation", operation, "--payload", JSON.generate(payload)) }
+  record = ->(operation, payload) { expect_python_success(STATE_RECORDER, "--database", database, "--plan-id", "shopflow-order-fulfillment", "--plan-version", "2", "--operation", operation, "--payload", JSON.generate(payload)) }
   record.call("evidence", { "id" => "evidence-1", "source" => "linear", "retrievedAt" => "2026-09-07T12:00:00Z", "contentHash" => "abc123", "freshnessState" => "fresh" })
-  record.call("deviation", { "id" => "DEV-002", "findingSet" => "tiah-add-to-parked", "severity" => "blocker", "status" => "detected", "summary" => "Recovery gap", "owner" => "leads-service", "evidenceSnapshotId" => "evidence-1" })
-  record.call("status", { "id" => "DEV-002", "findingSet" => "tiah-add-to-parked", "fromStatus" => "detected", "toStatus" => "resolving", "actorType" => "user", "actorId" => "tech-lead", "reason" => "Recovery work started", "changedAt" => "2026-09-07T12:30:00Z", "evidenceRefs" => ["evidence-1"] })
+  record.call("deviation", { "id" => "DEV-002", "findingSet" => "inventory-reservation-recovery", "severity" => "blocker", "status" => "detected", "summary" => "Synthetic recovery gap", "owner" => "inventory-service", "evidenceSnapshotId" => "evidence-1" })
+  record.call("status", { "id" => "DEV-002", "findingSet" => "inventory-reservation-recovery", "fromStatus" => "detected", "toStatus" => "resolving", "actorType" => "user", "actorId" => "synthetic-reviewer", "reason" => "Synthetic recovery work started", "changedAt" => "2026-09-07T12:30:00Z", "evidenceRefs" => ["evidence-1"] })
   record.call("approval", { "id" => "approval-1", "actionType" => "linear_comment", "target" => { "issue" => "DEV-002" }, "proposal" => { "body" => "Review recovery gap" }, "requestedBy" => "agent", "requestedAt" => "2026-09-07T12:31:00Z" })
   record.call("approval_transition", { "id" => "approval-1", "toStatus" => "approved", "actorType" => "user", "actorId" => "tech-lead", "reason" => "Evidence reviewed.", "decidedAt" => "2026-09-07T12:35:00Z" })
   record.call("approval_transition", { "id" => "approval-1", "toStatus" => "executed", "actorType" => "system", "actorId" => "planforge", "reason" => "External action result recorded.", "decidedAt" => "2026-09-07T12:36:00Z", "result" => { "automaticPosting" => false } })
   record.call("approval", { "id" => "approval-2", "actionType" => "linear_comment", "target" => { "issue" => "DEV-002" }, "proposal" => { "body" => "Review recovery gap" }, "requestedBy" => "agent", "requestedAt" => "2026-09-07T12:40:00Z" })
-  expect_python_failure("non-human approval", STATE_RECORDER, "--database", database, "--plan-id", "parked-appraisal-signal-clarity", "--plan-version", "2", "--operation", "approval_transition", "--payload", JSON.generate({ "id" => "approval-2", "toStatus" => "approved", "actorType" => "agent", "actorId" => "planforge", "reason" => "Automated approval", "decidedAt" => "2026-09-07T12:41:00Z" }))
-  expect_python_failure("invalid deviation transition", STATE_RECORDER, "--database", database, "--plan-id", "parked-appraisal-signal-clarity", "--plan-version", "2", "--operation", "status", "--payload", JSON.generate({ "id" => "DEV-002", "findingSet" => "tiah-add-to-parked", "fromStatus" => "resolving", "toStatus" => "detected", "actorType" => "user", "actorId" => "tech-lead", "reason" => "Invalid rewind", "changedAt" => "2026-09-07T12:42:00Z" }))
-  expect_python_failure("invalid approval transition", STATE_RECORDER, "--database", database, "--plan-id", "parked-appraisal-signal-clarity", "--plan-version", "2", "--operation", "approval_transition", "--payload", JSON.generate({ "id" => "approval-1", "toStatus" => "approved", "actorType" => "user", "actorId" => "tech-lead", "reason" => "Repeat approval", "decidedAt" => "2026-09-07T12:37:00Z" }))
+  expect_python_failure("non-human approval", STATE_RECORDER, "--database", database, "--plan-id", "shopflow-order-fulfillment", "--plan-version", "2", "--operation", "approval_transition", "--payload", JSON.generate({ "id" => "approval-2", "toStatus" => "approved", "actorType" => "agent", "actorId" => "planforge", "reason" => "Automated approval", "decidedAt" => "2026-09-07T12:41:00Z" }))
+  expect_python_failure("invalid deviation transition", STATE_RECORDER, "--database", database, "--plan-id", "shopflow-order-fulfillment", "--plan-version", "2", "--operation", "status", "--payload", JSON.generate({ "id" => "DEV-002", "findingSet" => "inventory-reservation-recovery", "fromStatus" => "resolving", "toStatus" => "detected", "actorType" => "user", "actorId" => "synthetic-reviewer", "reason" => "Invalid rewind", "changedAt" => "2026-09-07T12:42:00Z" }))
+  expect_python_failure("invalid approval transition", STATE_RECORDER, "--database", database, "--plan-id", "shopflow-order-fulfillment", "--plan-version", "2", "--operation", "approval_transition", "--payload", JSON.generate({ "id" => "approval-1", "toStatus" => "approved", "actorType" => "user", "actorId" => "synthetic-reviewer", "reason" => "Repeat approval", "decidedAt" => "2026-09-07T12:37:00Z" }))
   record.call("audit", { "eventType" => "proposal_created", "actorType" => "agent", "actorId" => "planforge", "occurredAt" => "2026-09-07T12:31:00Z", "data" => { "approvalId" => "approval-1" } })
 
-  dynamic_status = expect_python_success(DYNAMIC_SERVER, "--plan-dir", File.join(REPO_ROOT, "output", "parked-appraisal-signal-v2"), "--check")
+  dynamic_status = expect_python_success(DYNAMIC_SERVER, "--plan-dir", plan_dir, "--check")
   dynamic_payload = JSON.parse(dynamic_status)
-  fail!("dynamic API omitted plan identity") unless dynamic_payload.dig("plan", "planId") == "parked-appraisal-signal-clarity"
+  fail!("dynamic API omitted plan identity") unless dynamic_payload.dig("plan", "planId") == "shopflow-order-fulfillment"
   fail!("dynamic API omitted deviations") unless dynamic_payload["deviations"] >= 2
   fail!("dynamic API omitted endpoint checks") unless dynamic_payload.dig("endpointChecks", "project") == true
   fail!("dynamic API omitted blocker filtering") unless dynamic_payload.dig("endpointChecks", "filteredBlockers") >= 1
   fail!("dynamic API omitted sync state") unless dynamic_payload.dig("sync", "state") == "degraded"
 
   server_stdin, server_stdout, server_stderr, server_wait = Open3.popen3(
-    "python3", DYNAMIC_SERVER, "--plan-dir", File.join(REPO_ROOT, "output", "parked-appraisal-signal-v2"),
-    "--project-id", "3fd97447-9073-417b-8770-60ce81fe6d23", "--auth-token", "planforge-test-token", "--port", "0"
+    "python3", DYNAMIC_SERVER, "--plan-dir", plan_dir,
+    "--project-id", "00000000-0000-4000-8000-000000000001", "--auth-token", "planforge-test-token", "--port", "0"
   )
   begin
     base_url = server_stdout.gets&.strip
@@ -309,10 +310,10 @@ Dir.mktmpdir("planforge-foundation-test") do |directory|
     authorized_request["Authorization"] = "Bearer planforge-test-token"
     authorized = Net::HTTP.start(uri.hostname, uri.port, open_timeout: 2, read_timeout: 2) { |http| http.request(authorized_request) }
   fail!("dynamic API rejected an authorized request") unless authorized.code == "200"
-    widget_uri = URI.parse("#{base_url}/parked-appraisal-signal-widget.html?live=1")
+    widget_uri = URI.parse("#{base_url}/shopflow-order-fulfillment-widget.html?live=1")
     widget_response = Net::HTTP.get_response(widget_uri)
     fail!("dynamic server did not serve the plan package widget") unless widget_response.code == "200" && widget_response.body.include?("liveRequested")
-    detail_uri = URI.parse("#{base_url}/deviation-tiah-add-to-parked-dev-002.html?live=1")
+    detail_uri = URI.parse("#{base_url}/deviation-inventory-reservation-recovery-dev-002.html?live=1")
     detail_response = Net::HTTP.get_response(detail_uri)
     fail!("dynamic server did not serve the generic deviation detail page") unless detail_response.code == "200" && detail_response.body.include?("DEV-002")
   ensure

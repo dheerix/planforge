@@ -18,6 +18,15 @@ def fail!(message)
   exit 1
 end
 
+def portable_path(path)
+  expanded = File.expand_path(path)
+  working_directory = File.expand_path(Dir.pwd)
+  return "." if expanded == working_directory
+
+  prefix = "#{working_directory}#{File::SEPARATOR}"
+  expanded.start_with?(prefix) ? expanded.delete_prefix(prefix) : File.basename(expanded)
+end
+
 def sha256(path)
   Digest::SHA256.file(path).hexdigest
 end
@@ -75,9 +84,9 @@ manifest = {
     "planVersion" => plan.fetch("planVersion")
   },
   "inputs" => {
-    "plan" => { "path" => plan_path, "sha256" => sha256(plan_path) },
-    "evidence" => { "path" => evidence_path, "sha256" => sha256(evidence_path) },
-    "rules" => { "path" => rules_path, "sha256" => sha256(rules_path) }
+    "plan" => { "path" => portable_path(plan_path), "sha256" => sha256(plan_path) },
+    "evidence" => { "path" => portable_path(evidence_path), "sha256" => sha256(evidence_path) },
+    "rules" => { "path" => portable_path(rules_path), "sha256" => sha256(rules_path) }
   },
   "outputs" => [
     "comparison-evidence.json",

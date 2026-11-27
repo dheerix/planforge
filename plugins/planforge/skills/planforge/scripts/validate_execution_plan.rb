@@ -26,21 +26,21 @@ fail!("workflow.phases must be a non-empty list") unless data.dig("workflow", "p
 fail!("exceptions must be a list") unless data["exceptions"].is_a?(Array)
 fail!("freeze.decisionsImmutable must be true") unless data.dig("freeze", "decisionsImmutable") == true
 
-repository_ids = data["repositories"].filter_map do |repository|
+repository_ids = data["repositories"].map do |repository|
   fail!("each repository must be a mapping") unless repository.is_a?(Hash)
   id = repository["id"] || repository["name"] || repository["repository"]
   fail!("each repository needs id or name") unless id.is_a?(String) && !id.strip.empty?
   id
-end
+end.compact
 fail!("repository identifiers must be unique") unless repository_ids.uniq.length == repository_ids.length
 
-criteria_ids = data["acceptanceCriteria"].filter_map do |criterion|
+criteria_ids = data["acceptanceCriteria"].map do |criterion|
   fail!("each acceptance criterion must be a mapping") unless criterion.is_a?(Hash)
   id = criterion["id"]
   fail!("each acceptance criterion needs an id") unless id.is_a?(String) && !id.strip.empty?
   fail!("acceptance criterion #{id} needs a verification method") unless criterion["verification"].is_a?(String) && !criterion["verification"].strip.empty?
   id
-end
+end.compact
 fail!("acceptance-criteria identifiers must be unique") unless criteria_ids.uniq.length == criteria_ids.length
 
 puts "valid execution plan: #{data['planId']} v#{data['planVersion']} (#{repository_ids.length} repositories, #{criteria_ids.length} acceptance criteria)"

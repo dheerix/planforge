@@ -11,6 +11,15 @@ def fail!(message)
   exit 1
 end
 
+def portable_path(path)
+  expanded = File.expand_path(path)
+  working_directory = File.expand_path(Dir.pwd)
+  return "." if expanded == working_directory
+
+  prefix = "#{working_directory}#{File::SEPARATOR}"
+  expanded.start_with?(prefix) ? expanded.delete_prefix(prefix) : File.basename(expanded)
+end
+
 def read_json(path)
   value = JSON.parse(File.read(path))
   fail!("#{path} must contain a JSON object or array") unless value.is_a?(Hash) || value.is_a?(Array)
@@ -210,10 +219,10 @@ analysis = {
     "canonicalPlan" => canonical_plan
   },
   "sourceArtifacts" => {
-    "frozenPlan" => plan_path,
-    "linkedEvidence" => evidence_path,
-    "rules" => rules_path,
-    "statusModel" => status_model_path
+    "frozenPlan" => portable_path(plan_path),
+    "linkedEvidence" => portable_path(evidence_path),
+    "rules" => portable_path(rules_path),
+    "statusModel" => portable_path(status_model_path)
   },
   "ruleSet" => {
     "schemaVersion" => rule_set["schemaVersion"],
@@ -228,7 +237,7 @@ analysis = {
   "warnings" => warnings,
   "deviations" => deviations,
   "linearComment" => {
-    "path" => File.join(output_dir, "linear-comment.md"),
+    "path" => portable_path(File.join(output_dir, "linear-comment.md")),
     "body" => comment
   }
 }

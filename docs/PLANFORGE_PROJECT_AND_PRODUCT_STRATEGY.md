@@ -1,18 +1,18 @@
-# 🚗 PlanForge System Walkthrough
+# 🚗 PlanForge Project and Product Strategy
 
-## New-Codex takeover brief, product opportunity map, and AI-engineering growth plan
+## Project origin brief, product opportunity map, and AI-engineering growth plan
 
-This document is the operating brief for taking over PlanForge. It explains what exists today, what the repository does not yet do, where the product can go, and how to use the project as a durable vehicle for moving toward SDE3-level AI engineering.
+PlanForge started in this repository. This document records the project foundation, what exists today, what the repository does not yet do, where the product can go, and how to use the project as a durable vehicle for advanced AI-engineering growth.
 
 Evidence labels used below:
 
 - **Confirmed** — directly visible in this repository.
 - **Inference** — a product or career conclusion derived from the confirmed implementation.
-- **Needs confirmation** — an intentional gap that a future Codex should resolve before committing to a materially different direction.
+- **Needs confirmation** — an intentional gap that a future contributor should resolve before committing to a materially different direction.
 
 ## 🧭 How to Use This Guide
 
-Use the first five sections for a fast takeover. Use the golden path and jump paths when debugging or adding a slice. Use the product and growth sections when prioritizing roadmap work. Treat the open questions as the next discovery backlog, not as hidden assumptions.
+Use the first five sections for a fast project orientation. Use the golden path and jump paths when debugging or adding a slice. Use the product and growth sections when prioritizing roadmap work. Treat the open questions as the next discovery backlog, not as hidden assumptions.
 
 ## 🧠 30-Second Mental Model
 
@@ -32,7 +32,7 @@ Use the first five sections for a fast takeover. Use the golden path and jump pa
 ⬇️  
 📊 A project/workspace view shows delivery health, blockers, PRs, and drift
 
-The product is currently a planning-to-delivery control plane, not an autonomous coding agent and not a replacement for Linear.
+The product is currently a planning-to-delivery control plane, not an autonomous coding agent and not a replacement for Linear. Its verification boundary is structured evidence comparison, not autonomous semantic code verification.
 
 ## 🗺️ Where to Start
 
@@ -90,7 +90,7 @@ The ownership shift is deliberate: Linear owns product intent and external plann
 5. **Persist delivery state.** The project SQLite store records evidence snapshots, deviations, status events, approval requests, sync runs, and audit events.
 6. **Review and act.** The local API exposes status, project, repository, and deviation views. A tech lead proposes a valid status transition; a human approval executes it locally. Linear handoffs are prepared for review, with automatic posting disabled.
 
-This is the most important mental model for a new Codex: every later AI capability must preserve the frozen identity, provenance, reproducibility, and approval boundary.
+This is the project’s central design rule: every later AI capability must preserve the frozen identity, provenance, reproducibility, and approval boundary.
 
 ## 🛰️ Full System Diagram
 
@@ -143,7 +143,7 @@ The feature enters through the PlanForge skill and ends as one central plan plus
 2. `skills/planforge/references/execution-plan-contract.md` — verify identity/version and projection invariants; next inspect the generator.
 3. `skills/planforge/scripts/generate_execution_plans.rb` — follow validation, repository slicing, dependency copying, and ticket-pack generation; next inspect the fixtures.
 4. `skills/planforge/scripts/validate_execution_plan_set.rb` — see the failure modes that protect cross-repository consistency.
-5. `output/parked-appraisal-signal-v2/generated/` — use the checked-in output as a concrete example, not as product-specific logic.
+5. `output/shopflow-order-fulfillment-v2/generated/` — use the checked-in synthetic output as a concrete example, not as product-specific logic.
 
 #### 🧠 Theory
 
@@ -263,7 +263,7 @@ A frozen plan is an immutable shared decision boundary. It changes debugging fro
 
 ### Provenance and reproducibility
 
-Every useful AI or automation output should point to source records, retrieval time, plan identity, and hashes where appropriate. This makes findings reviewable and lets a future Codex regenerate them.
+Every useful AI or automation output should point to source records, retrieval time, plan identity, and hashes where appropriate. This makes findings reviewable and lets a future contributor regenerate them.
 
 ### Deterministic core, probabilistic edge
 
@@ -306,17 +306,17 @@ For a project package, inspect the dynamic payload without serving:
 
 ```bash
 python3 skills/planforge/scripts/serve_planforge.py \
-  --plan-dir output/parked-appraisal-signal-v2 --check
+  --plan-dir output/shopflow-order-fulfillment-v2 --check
 ```
 
 Serve a project package for live-mode UI testing:
 
 ```bash
 python3 skills/planforge/scripts/serve_planforge.py \
-  --plan-dir output/parked-appraisal-signal-v2
+  --plan-dir output/shopflow-order-fulfillment-v2
 ```
 
-The complete suite passed during this takeover audit when local socket binding was allowed. In the default restricted sandbox, the live-server test can fail at socket bind before application assertions; treat that as an environment limitation unless it reproduces outside the sandbox.
+The complete suite passed during repository validation when local socket binding was allowed. In the default restricted sandbox, the live-server test can fail at socket bind before application assertions; treat that as an environment limitation unless it reproduces outside the sandbox.
 
 ## ✅ First Tasks and Exercises
 

@@ -242,12 +242,13 @@ bearer token. Both servers bind to `127.0.0.1` by default.
 
 ## Checked-in scenarios and repository projections
 
-`output/parked-appraisal-signal-v2/` is a complete five-repository frozen
+`output/shopflow-order-fulfillment-v2/` is a complete three-repository synthetic
 example with central and repository plans, ticket packs, deviation analyses,
-Linear handoff artifacts, and HTML views. `docs/user-stories/tiah-to-appraisal.md`
-and fixtures such as `deviation-tiah-add-to-parked.json` preserve the related
-TIAH/Add-to-Parked scenario. These names and external URLs are fixture data;
-the deviation rules and generation code do not branch on those products.
+Linear handoff artifacts, and HTML views. Fixtures such as
+`deviation-inventory-reservation-recovery.json` preserve the fictional ShopFlow
+scenario. All identities, URLs, repositories, tickets, and requirements in the
+package are demonstration data; the deviation rules and generation code do not
+branch on the example domain.
 
 Repository projections are deliberately consumable without the PlanForge
 checkout. In the MVP narrative they are execution inputs for Codex agents,

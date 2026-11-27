@@ -1,107 +1,147 @@
 {
   "schemaVersion": "1.0",
-  "planId": "demo-cross-repo-feature",
-  "planVersion": 1,
+  "planId": "shopflow-order-fulfillment",
+  "planVersion": 2,
   "status": "frozen",
+  "synthetic": true,
   "canonicalPlan": {
     "system": "linear",
-    "projectId": "project-demo",
-    "documentId": "document-demo"
+    "projectId": "00000000-0000-4000-8000-000000000001",
+    "projectUrl": "https://linear.example.invalid/shopflow/project/order-fulfillment",
+    "documentId": "00000000-0000-4000-8000-000000000002"
   },
   "feature": {
-    "name": "Demo cross-repository feature",
-    "objective": "Demonstrate central and repository-scoped execution plans."
+    "name": "ShopFlow order fulfillment (synthetic)",
+    "objective": "Coordinate order placement, inventory reservation, and customer-visible fulfillment status across fictional ShopFlow services."
   },
   "scope": {
-    "included": ["shared contract", "repository-owned implementation"],
-    "excluded": ["automatic agent execution"]
+    "included": [
+      "Create an order in a pending state before inventory is reserved.",
+      "Publish OrderPlacedV1 through a transactional outbox.",
+      "Reserve stock idempotently and publish InventoryReservedV1 or InventoryDeferredV1.",
+      "Persist deferred reservation requests so a later stock update can resume fulfillment.",
+      "Expose orderStatus as the canonical API and storefront filter contract.",
+      "Show pending, reserved, and deferred fulfillment states in the storefront.",
+      "Validate event replay, recovery, contract compatibility, and end-to-end status updates."
+    ],
+    "excluded": [
+      "Payment authorization or settlement.",
+      "Warehouse routing and carrier integration.",
+      "Production customer data or production service endpoints.",
+      "Automatic deployment or external ticket updates."
+    ]
   },
   "repositories": [
     {
-      "id": "frontend-repo",
-      "role": "frontend",
-      "owns": ["frontend implementation"],
-      "requiredSkills": ["frontend-review"],
-      "trustGates": ["frontend tests"]
+      "id": "order-service",
+      "path": "order-service",
+      "role": "Synthetic order lifecycle API and event producer",
+      "owns": ["Create orders", "Publish OrderPlacedV1", "Apply inventory outcomes", "Expose orderStatus"],
+      "requiredSkills": ["api-review", "event-contract-review"],
+      "trustGates": ["Contract tests pass", "Outbox behavior is verified", "Event replay is idempotent"],
+      "linearIssues": ["SHOP-101", "SHOP-104"],
+      "pullRequests": ["https://github.example.invalid/shopflow/order-service/pull/104"]
     },
     {
-      "id": "backend-repo",
-      "role": "backend",
-      "owns": ["backend contract"],
-      "requiredSkills": ["backend-review"],
-      "trustGates": ["backend tests"]
+      "id": "inventory-service",
+      "path": "inventory-service",
+      "role": "Synthetic stock reservation and deferred recovery worker",
+      "owns": ["Reserve stock", "Persist deferred reservations", "Resume reservations after restock", "Publish inventory outcomes"],
+      "requiredSkills": ["event-consumer-review", "database-review"],
+      "trustGates": ["Reservation replay tests pass", "Deferred requests survive restart", "Recovery events are verified"],
+      "linearIssues": ["SHOP-102", "SHOP-105"],
+      "pullRequests": ["https://github.example.invalid/shopflow/inventory-service/pull/205"]
+    },
+    {
+      "id": "storefront-ui",
+      "path": "storefront-ui",
+      "role": "Synthetic customer order status interface",
+      "owns": ["Serialize orderStatus", "Render fulfillment states", "Preserve accessible loading and error states"],
+      "requiredSkills": ["frontend-review", "accessibility-review"],
+      "trustGates": ["Request contract tests pass", "Status component tests pass", "Accessibility checks pass"],
+      "linearIssues": ["SHOP-103"],
+      "pullRequests": ["https://github.example.invalid/shopflow/storefront-ui/pull/306"]
     }
   ],
   "sharedDecisions": [
-    {
-      "id": "DEC-001",
-      "decision": "The central plan is authoritative."
-    }
+    {"id": "DEC-001", "decision": "The frozen PlanForge plan is authoritative for this synthetic demonstration."},
+    {"id": "DEC-002", "decision": "orderId is the cross-service correlation key and event consumers are idempotent."},
+    {"id": "DEC-003", "decision": "orderStatus is the canonical request and response field across the API and storefront."},
+    {"id": "DEC-004", "decision": "Deferred inventory requests remain durable until stock is available or the order is cancelled."},
+    {"id": "DEC-005", "decision": "All URLs, identities, repositories, tickets, and requirements in this package are synthetic demonstration data."}
   ],
   "crossRepositoryDependencies": [
-    {
-      "id": "DEP-001",
-      "source": "backend-repo",
-      "target": "frontend-repo",
-      "reason": "Frontend consumes the backend contract."
-    }
+    {"id": "DEP-001", "source": "order-service", "target": "inventory-service", "reason": "Inventory reservation consumes the OrderPlacedV1 contract."},
+    {"id": "DEP-002", "source": "inventory-service", "target": "order-service", "reason": "Order status changes consume inventory outcome events."},
+    {"id": "DEP-003", "source": "order-service", "target": "storefront-ui", "reason": "The storefront consumes the orderStatus API contract."}
   ],
   "workflow": {
     "type": "standard",
     "phases": [
-      { "id": "requirements", "agent": "requirements-agent", "required": true },
-      { "id": "planning", "agent": "planning-agent", "required": true },
-      { "id": "implementation", "agent": "implementation-agent", "required": true },
-      { "id": "review", "agent": "review-agent", "required": true },
-      { "id": "qa", "agent": "qa-agent", "required": true, "rerunReviewAfterChanges": true }
+      {"id": "requirements", "agent": "requirements-agent", "required": true, "output": "requirements.md"},
+      {"id": "planning", "agent": "planning-agent", "required": true, "dependsOn": ["requirements"], "output": "plan.md"},
+      {"id": "implementation", "agent": "implementation-agent", "required": true, "dependsOn": ["planning"]},
+      {"id": "review", "agent": "review-agent", "required": true, "dependsOn": ["implementation"]},
+      {"id": "qa", "agent": "qa-agent", "required": true, "dependsOn": ["review"], "rerunReviewAfterChanges": true}
     ]
   },
-  "executionOrder": ["backend-repo", "frontend-repo"],
+  "executionOrder": ["order-service", "inventory-service", "storefront-ui", "end-to-end-verification"],
   "acceptanceCriteria": [
-    {
-      "id": "AC-001",
-      "statement": "The frontend consumes the shared contract.",
-      "owners": ["frontend-repo"],
-      "verification": "Frontend integration test"
-    },
-    {
-      "id": "AC-002",
-      "statement": "The backend exposes the shared contract.",
-      "owners": ["backend-repo"],
-      "verification": "Backend contract test"
-    }
+    {"id": "AC-001", "statement": "Creating an order persists pending state and queues OrderPlacedV1 exactly once per orderId.", "owners": ["order-service"], "verification": "Order API, outbox, and replay tests."},
+    {"id": "AC-002", "statement": "Inventory reservation handles duplicate and out-of-order events without double-decrementing stock.", "owners": ["inventory-service"], "verification": "Reservation integration tests for replay and ordering."},
+    {"id": "AC-003", "statement": "Unavailable stock produces a durable deferred reservation that resumes after a synthetic restock event.", "owners": ["inventory-service"], "verification": "Restart and recovery integration tests."},
+    {"id": "AC-004", "statement": "Inventory outcome events update orderStatus without synchronous inventory lookups.", "owners": ["order-service"], "verification": "Event consumer and order query tests."},
+    {"id": "AC-005", "statement": "The storefront sends orderStatus and renders pending, reserved, and deferred states from the API response.", "owners": ["storefront-ui"], "verification": "Request mapping and component tests."},
+    {"id": "AC-006", "statement": "Synthetic end-to-end evidence covers success, deferral, recovery, and cancellation boundaries.", "owners": ["order-service", "inventory-service", "storefront-ui"], "verification": "ShopFlow demonstration test run."}
   ],
   "artifacts": {
-    "required": ["frozen-feature.md", "execution-plan.yaml", "tickets.md"]
+    "required": ["project-index.md", "frozen-feature.md", "execution-plan.yaml", "repository execution-plan.yaml projections", "repository tickets.md packs", "project delivery widget html"]
   },
   "estimates": {
-    "total": "2-4 days",
-    "buckets": []
+    "total": 13,
+    "unit": "synthetic points",
+    "buckets": [
+      {"repository": "order-service", "estimate": 5},
+      {"repository": "inventory-service", "estimate": 5},
+      {"repository": "storefront-ui", "estimate": 3}
+    ]
   },
-  "exceptions": [],
+  "exceptions": [
+    "This package is synthetic demonstration data and does not describe any real employer, system, customer, or production requirement.",
+    "External posting and automatic deployment are disabled."
+  ],
   "freeze": {
-    "confirmedBy": "PlanForge team",
-    "confirmedAt": "2026-08-27T00:00:00Z",
+    "confirmedBy": "synthetic-demo-user",
+    "confirmedAt": "2026-09-07T12:00:00Z",
     "decisionsImmutable": true
   },
   "repositoryTickets": [
     {
-      "repository": "frontend-repo",
-      "title": "Consume the shared contract",
-      "why": "The frontend must implement the confirmed feature scope.",
-      "implementationSlice": "Integrate the shared contract in the frontend repository.",
-      "dependencies": ["backend-repo contract"],
-      "acceptanceCriteria": ["AC-001"],
-      "nonGoals": ["Changing the shared decision"]
+      "repository": "order-service",
+      "title": "Publish the synthetic order lifecycle contract",
+      "why": "ShopFlow needs a durable order record before asynchronous inventory work begins.",
+      "implementationSlice": "Persist pending orders, publish OrderPlacedV1 through the outbox, consume inventory outcomes, and expose orderStatus.",
+      "dependencies": ["Inventory outcome event contract"],
+      "acceptanceCriteria": ["AC-001", "AC-004", "AC-006"],
+      "nonGoals": ["Payment processing", "Carrier integration"]
     },
     {
-      "repository": "backend-repo",
-      "title": "Publish the shared contract",
-      "why": "The backend owns the contract consumed by the frontend.",
-      "implementationSlice": "Implement and test the backend contract.",
-      "dependencies": [],
-      "acceptanceCriteria": ["AC-002"],
-      "nonGoals": ["Frontend implementation"]
+      "repository": "inventory-service",
+      "title": "Reserve stock and recover deferred requests",
+      "why": "ShopFlow must not lose a reservation request when synthetic inventory is temporarily unavailable.",
+      "implementationSlice": "Consume OrderPlacedV1 idempotently, persist reservations, publish outcomes, and resume deferred requests after restock.",
+      "dependencies": ["OrderPlacedV1 contract"],
+      "acceptanceCriteria": ["AC-002", "AC-003", "AC-006"],
+      "nonGoals": ["Warehouse allocation", "Supplier replenishment"]
+    },
+    {
+      "repository": "storefront-ui",
+      "title": "Render the canonical fulfillment status",
+      "why": "Customers need a consistent fictional status view backed by the shared contract.",
+      "implementationSlice": "Serialize orderStatus and render accessible pending, reserved, and deferred states.",
+      "dependencies": ["order-service orderStatus contract"],
+      "acceptanceCriteria": ["AC-005", "AC-006"],
+      "nonGoals": ["Checkout redesign", "Payment UI"]
     }
   ]
 }

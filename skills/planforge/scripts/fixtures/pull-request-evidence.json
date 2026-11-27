@@ -2,10 +2,10 @@
   "retrievedAt": "2026-09-07T12:15:00Z",
   "pullRequests": [
     {
-      "number": "#2236",
-      "url": "https://github.com/shopflow-example/order-service/pull/2236",
-      "repository": "order-service",
-      "title": "Persist and expose order status",
+      "number": "#205",
+      "url": "https://github.example.invalid/shopflow/inventory-service/pull/205",
+      "repository": "inventory-service",
+      "title": "Persist synthetic deferred inventory reservations",
       "state": "open",
       "reviewDecision": "changes_requested",
       "checks": { "passing": 12, "failing": 1 },

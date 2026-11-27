@@ -17,6 +17,15 @@ def fail!(message)
   exit 1
 end
 
+def portable_path(path)
+  expanded = File.expand_path(path)
+  working_directory = File.expand_path(Dir.pwd)
+  return "." if expanded == working_directory
+
+  prefix = "#{working_directory}#{File::SEPARATOR}"
+  expanded.start_with?(prefix) ? expanded.delete_prefix(prefix) : File.basename(expanded)
+end
+
 def read_json(path)
   value = JSON.parse(File.read(path))
   fail!("#{path} must contain a JSON object") unless value.is_a?(Hash)
@@ -111,7 +120,7 @@ analysis_path = File.join(output_dir, "deviation-analysis.json")
 analysis = JSON.parse(File.read(analysis_path))
 analysis["comparison"] = {
   "schemaVersion" => "1.0",
-  "sourceEvidence" => evidence_path,
+  "sourceEvidence" => portable_path(evidence_path),
   "checks" => checks.length,
   "matched" => checks.count { |check| check["result"] == "match" },
   "deviations" => deviations.length

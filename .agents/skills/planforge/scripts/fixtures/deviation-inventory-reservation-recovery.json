@@ -1,0 +1,44 @@
+{
+  "id": "DEV-002",
+  "planId": "shopflow-inventory-reservation-recovery",
+  "planVersion": 2,
+  "synthetic": true,
+  "category": "deferred-recovery-gap",
+  "severity": "blocker",
+  "status": "request_changes",
+  "summary": "A synthetic inventory reservation was deferred without persisting the request needed for restock recovery.",
+  "owner": "inventory-service",
+  "expected": "When stock is unavailable, the fictional reservation request remains durable and unfulfilled so a later restock event can resume it idempotently.",
+  "actual": "The synthetic pull request emits a deferred result but discards the reservation request, leaving no durable work item to recover after restock.",
+  "impact": [
+    "The immediate deferred response works, but the fictional workflow loses the data needed for recovery.",
+    "A later restock event cannot reconstruct the original reservation safely.",
+    "The synthetic change needs a persistence and recovery path before integration."
+  ],
+  "recommendation": "Persist the fictional reservation request with a deferred state, retain its orderId idempotency key, and resume it only after an explicit restock event.",
+  "evidenceLinks": [
+    {
+      "label": "Synthetic PR #205",
+      "url": "https://github.example.invalid/shopflow/inventory-service/pull/205"
+    },
+    {
+      "label": "Synthetic ShopFlow recovery project",
+      "url": "https://linear.example.invalid/shopflow/project/inventory-reservation-recovery"
+    }
+  ],
+  "evidenceRecords": [
+    {
+      "kind": "pull_request",
+      "locator": "PR #205",
+      "url": "https://github.example.invalid/shopflow/inventory-service/pull/205",
+      "repository": "inventory-service",
+      "title": "Synthetic PR #205"
+    },
+    {
+      "kind": "linear",
+      "locator": "shopflow-inventory-reservation-recovery",
+      "url": "https://linear.example.invalid/shopflow/project/inventory-reservation-recovery",
+      "title": "Synthetic ShopFlow inventory recovery project"
+    }
+  ]
+}

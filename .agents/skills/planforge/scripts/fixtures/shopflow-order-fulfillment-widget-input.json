@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "project": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "featureId": "shopflow-order-fulfillment",
+    "planVersion": 2,
+    "name": "ShopFlow order fulfillment (synthetic)",
+    "health": "at_risk",
+    "healthDetail": "Synthetic contract drift is resolved, while deferred inventory recovery remains under review.",
+    "summary": "Demonstrate PlanForge delivery tracking across fictional order, inventory, and storefront repositories.",
+    "targetDate": "Synthetic milestone",
+    "lastSynced": "Sep 7, 2026 at 12:30 UTC"
+  },
+  "summary": {
+    "progress": 67,
+    "tasks": {"completed": 8, "total": 12},
+    "estimate": {"completed": 8, "total": 13, "unit": "synthetic points"},
+    "prs": {"merged": 1, "total": 3, "review": 2, "draft": 0},
+    "blockers": 1,
+    "eta": "Pending synthetic recovery fix"
+  },
+  "phases": [
+    {"name": "Requirements", "status": "done", "detail": "Synthetic plan frozen"},
+    {"name": "Machine plans", "status": "done", "detail": "3 fictional repository projections"},
+    {"name": "Implementation", "status": "active", "detail": "8/12 synthetic tasks"},
+    {"name": "Review", "status": "active", "detail": "2 synthetic PRs in review"},
+    {"name": "QA", "status": "blocked", "detail": "Waiting for deferred recovery path"}
+  ],
+  "repositories": [
+    {"id": "order-service", "name": "order-service", "role": "Synthetic order lifecycle API", "owner": "Fictional order team", "health": "on_track", "status": "in_progress", "progress": 75, "estimate": {"completed": 4, "total": 5, "unit": "synthetic points"}, "tasks": {"completed": 3, "total": 4}, "prs": {"merged": 1, "total": 1, "review": 0, "draft": 0}, "features": [{"name": "Order lifecycle", "tasks": [{"id": "SHOP-101", "title": "Persist pending orders and publish OrderPlacedV1", "status": "done", "pr": "#104", "prStatus": "merged"}, {"id": "SHOP-104", "title": "Apply inventory outcomes to orderStatus", "status": "in_progress"}]}], "deviations": [], "blockers": []},
+    {"id": "inventory-service", "name": "inventory-service", "role": "Synthetic inventory reservation worker", "owner": "Fictional inventory team", "health": "at_risk", "status": "review", "progress": 55, "estimate": {"completed": 2, "total": 5, "unit": "synthetic points"}, "tasks": {"completed": 3, "total": 5}, "prs": {"merged": 0, "total": 1, "review": 1, "draft": 0}, "features": [{"name": "Reservation and recovery", "tasks": [{"id": "SHOP-102", "title": "Reserve stock idempotently", "status": "review", "pr": "#205", "prStatus": "changes_requested"}, {"id": "SHOP-105", "title": "Persist and resume deferred requests", "status": "blocked"}]}], "deviations": ["Synthetic deferred reservations are not yet durable across restarts."], "blockers": ["Persist the fictional request before emitting InventoryDeferredV1."]},
+    {"id": "storefront-ui", "name": "storefront-ui", "role": "Synthetic order status interface", "owner": "Fictional storefront team", "health": "on_track", "status": "in_progress", "progress": 70, "estimate": {"completed": 2, "total": 3, "unit": "synthetic points"}, "tasks": {"completed": 2, "total": 3}, "prs": {"merged": 0, "total": 1, "review": 1, "draft": 0}, "features": [{"name": "Fulfillment status", "tasks": [{"id": "SHOP-103", "title": "Use orderStatus and render fulfillment states", "status": "review", "pr": "#306", "prStatus": "review"}]}], "deviations": ["The legacyStatus mismatch was corrected before synthetic integration."], "blockers": []}
+  ],
+  "deviations": [
+    {"id": "DEV-001", "kind": "risk", "status": "resolved_before_integration", "title": "Synthetic order status contract drift", "detail": "The fictional storefront serializer was aligned from legacyStatus to orderStatus.", "evidenceLinks": [{"label": "Synthetic ShopFlow project", "url": "https://linear.example.invalid/shopflow/project/order-fulfillment"}]},
+    {"id": "DEV-002", "kind": "blocker", "status": "request_changes", "title": "Synthetic deferred reservation has no recovery path", "detail": "The fictional inventory change emits a deferred outcome but does not retain a durable request for later restock recovery.", "evidenceLinks": [{"label": "Synthetic PR #205", "url": "https://github.example.invalid/shopflow/inventory-service/pull/205"}]}
+  ]
+}

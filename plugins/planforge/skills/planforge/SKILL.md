@@ -79,7 +79,7 @@ Chat triggers:
 - If Linear cannot be accessed through available tooling or the in-app browser, explicitly say so and ask the user to paste the project or ticket body, linked doc excerpts, and any relevant issue IDs manually.
 - If Linear references any frontend design artifact that is missing or not accessible, including Figma, Google Drive files, docs, or image links, explicitly ask the user for screenshots and treat frontend planning as blocked until screenshots are provided or the user confirms none are available.
 - After screenshots are provided, analyze them to identify screens, states, components, and notable interaction patterns before asking frontend follow-ups.
-- Use that screenshot analysis to drive component inventory questions, including whether new Ignite components are required.
+- Use that screenshot analysis to drive component inventory questions, including whether new shared design-system components are required.
 - Ask for repo hints only if Linear context is not enough to identify likely codebases.
 - Inspect only the repos the user confirms are in scope.
 - If a blocking question is raised in this stage, stop after asking it. Do not continue into intake, repo inspection, or frontend assumptions in the same response.
@@ -114,19 +114,19 @@ Chat triggers:
 
 ### 5. Run technical solutioning
 - Ask targeted questions on frontend behavior, backend processing, data/storage, contracts, failure handling, auth, rollout, and observability.
-- Treat Segment event tracking for new frontend CTAs as a default frontend assumption to validate.
-- Treat Honeycomb and Snowflake integration as default backend assumptions to validate.
-- Treat SSE, SignalR, and Pulsar producer/consumer paths as default eventing assumptions to validate whenever the feature has real-time or async behavior.
+- Validate whether new frontend CTAs require analytics events and identify the repository's configured analytics provider before naming one.
+- Validate observability and analytical-data requirements against the confirmed repositories; do not assume a vendor or platform.
+- Validate the existing real-time or asynchronous mechanisms and their producer/consumer paths whenever the feature has real-time or async behavior; do not assume a protocol or broker.
 - Ask the user to confirm or correct those assumptions explicitly before writing them into the feature plan, implementation decisions, tickets, or final Linear doc.
 - Use [references/solutioning-checklist.md](references/solutioning-checklist.md) to drive follow-ups and freeze readiness.
 - When multiple valid approaches exist, present 2-3 alternatives with tradeoffs and recommend one.
 - After the frontend solution is explored, explicitly ask the user to confirm the frontend scope, surfaces, component assumptions, and any screenshot-derived conclusions before moving deeper into backend and data decisions.
-- Ask those frontend and Ignite follow-ups as direct questions. Do not collapse them into a summary paragraph.
+- Ask those frontend and design-system follow-ups as direct questions. Do not collapse them into a summary paragraph.
 - After each confirmed decision, update the refined story, diagrams, and feature plan.
 - Stop after the frontend question block and wait for the user's answers before continuing to backend, data, contracts, or ticket slicing.
 
 ### 6. Freeze and write Linear
-- Before freeze, produce Codex estimates for the feature and any clearly separate estimate buckets such as frontend, backend, platform, or Ignite work.
+- Before freeze, produce Codex estimates for the feature and any clearly separate estimate buckets such as frontend, backend, platform, or shared design-system work.
 - Ask the user to confirm or correct those Codex estimates explicitly.
 - Stop after the estimates question block and wait for the user's reply before finalizing artifacts.
 - Freeze only after the user explicitly confirms the final feature artifacts.

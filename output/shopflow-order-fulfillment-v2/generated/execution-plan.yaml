@@ -1,0 +1,203 @@
+---
+schemaVersion: '1.0'
+planId: shopflow-order-fulfillment
+planVersion: 2
+status: frozen
+synthetic: true
+canonicalPlan:
+  system: linear
+  projectId: 00000000-0000-4000-8000-000000000001
+  projectUrl: https://linear.example.invalid/shopflow/project/order-fulfillment
+  documentId: 00000000-0000-4000-8000-000000000002
+feature:
+  name: ShopFlow order fulfillment (synthetic)
+  objective: Coordinate order placement, inventory reservation, and customer-visible fulfillment status across fictional ShopFlow services.
+scope:
+  included:
+  - Create an order in a pending state before inventory is reserved.
+  - Publish OrderPlacedV1 through a transactional outbox.
+  - Reserve stock idempotently and publish InventoryReservedV1 or InventoryDeferredV1.
+  - Persist deferred reservation requests so a later stock update can resume fulfillment.
+  - Expose orderStatus as the canonical API and storefront filter contract.
+  - Show pending, reserved, and deferred fulfillment states in the storefront.
+  - Validate event replay, recovery, contract compatibility, and end-to-end status updates.
+  excluded:
+  - Payment authorization or settlement.
+  - Warehouse routing and carrier integration.
+  - Production customer data or production service endpoints.
+  - Automatic deployment or external ticket updates.
+repositories:
+- id: order-service
+  path: order-service
+  role: Synthetic order lifecycle API and event producer
+  owns:
+  - Create orders
+  - Publish OrderPlacedV1
+  - Apply inventory outcomes
+  - Expose orderStatus
+  requiredSkills:
+  - api-review
+  - event-contract-review
+  trustGates:
+  - Contract tests pass
+  - Outbox behavior is verified
+  - Event replay is idempotent
+  linearIssues:
+  - SHOP-101
+  - SHOP-104
+  pullRequests:
+  - https://github.example.invalid/shopflow/order-service/pull/104
+- id: inventory-service
+  path: inventory-service
+  role: Synthetic stock reservation and deferred recovery worker
+  owns:
+  - Reserve stock
+  - Persist deferred reservations
+  - Resume reservations after restock
+  - Publish inventory outcomes
+  requiredSkills:
+  - event-consumer-review
+  - database-review
+  trustGates:
+  - Reservation replay tests pass
+  - Deferred requests survive restart
+  - Recovery events are verified
+  linearIssues:
+  - SHOP-102
+  - SHOP-105
+  pullRequests:
+  - https://github.example.invalid/shopflow/inventory-service/pull/205
+- id: storefront-ui
+  path: storefront-ui
+  role: Synthetic customer order status interface
+  owns:
+  - Serialize orderStatus
+  - Render fulfillment states
+  - Preserve accessible loading and error states
+  requiredSkills:
+  - frontend-review
+  - accessibility-review
+  trustGates:
+  - Request contract tests pass
+  - Status component tests pass
+  - Accessibility checks pass
+  linearIssues:
+  - SHOP-103
+  pullRequests:
+  - https://github.example.invalid/shopflow/storefront-ui/pull/306
+sharedDecisions:
+- id: DEC-001
+  decision: The frozen PlanForge plan is authoritative for this synthetic demonstration.
+- id: DEC-002
+  decision: orderId is the cross-service correlation key and event consumers are idempotent.
+- id: DEC-003
+  decision: orderStatus is the canonical request and response field across the API and storefront.
+- id: DEC-004
+  decision: Deferred inventory requests remain durable until stock is available or the order is cancelled.
+- id: DEC-005
+  decision: All URLs, identities, repositories, tickets, and requirements in this package are synthetic demonstration data.
+crossRepositoryDependencies:
+- id: DEP-001
+  source: order-service
+  target: inventory-service
+  reason: Inventory reservation consumes the OrderPlacedV1 contract.
+- id: DEP-002
+  source: inventory-service
+  target: order-service
+  reason: Order status changes consume inventory outcome events.
+- id: DEP-003
+  source: order-service
+  target: storefront-ui
+  reason: The storefront consumes the orderStatus API contract.
+workflow:
+  type: standard
+  phases:
+  - id: requirements
+    agent: requirements-agent
+    required: true
+    output: requirements.md
+  - id: planning
+    agent: planning-agent
+    required: true
+    dependsOn:
+    - requirements
+    output: plan.md
+  - id: implementation
+    agent: implementation-agent
+    required: true
+    dependsOn:
+    - planning
+  - id: review
+    agent: review-agent
+    required: true
+    dependsOn:
+    - implementation
+  - id: qa
+    agent: qa-agent
+    required: true
+    dependsOn:
+    - review
+    rerunReviewAfterChanges: true
+executionOrder:
+- order-service
+- inventory-service
+- storefront-ui
+- end-to-end-verification
+acceptanceCriteria:
+- id: AC-001
+  statement: Creating an order persists pending state and queues OrderPlacedV1 exactly once per orderId.
+  owners:
+  - order-service
+  verification: Order API, outbox, and replay tests.
+- id: AC-002
+  statement: Inventory reservation handles duplicate and out-of-order events without double-decrementing stock.
+  owners:
+  - inventory-service
+  verification: Reservation integration tests for replay and ordering.
+- id: AC-003
+  statement: Unavailable stock produces a durable deferred reservation that resumes after a synthetic restock event.
+  owners:
+  - inventory-service
+  verification: Restart and recovery integration tests.
+- id: AC-004
+  statement: Inventory outcome events update orderStatus without synchronous inventory lookups.
+  owners:
+  - order-service
+  verification: Event consumer and order query tests.
+- id: AC-005
+  statement: The storefront sends orderStatus and renders pending, reserved, and deferred states from the API response.
+  owners:
+  - storefront-ui
+  verification: Request mapping and component tests.
+- id: AC-006
+  statement: Synthetic end-to-end evidence covers success, deferral, recovery, and cancellation boundaries.
+  owners:
+  - order-service
+  - inventory-service
+  - storefront-ui
+  verification: ShopFlow demonstration test run.
+artifacts:
+  required:
+  - project-index.md
+  - frozen-feature.md
+  - execution-plan.yaml
+  - repository execution-plan.yaml projections
+  - repository tickets.md packs
+  - project delivery widget html
+estimates:
+  total: 13
+  unit: synthetic points
+  buckets:
+  - repository: order-service
+    estimate: 5
+  - repository: inventory-service
+    estimate: 5
+  - repository: storefront-ui
+    estimate: 3
+exceptions:
+- This package is synthetic demonstration data and does not describe any real employer, system, customer, or production requirement.
+- External posting and automatic deployment are disabled.
+freeze:
+  confirmedBy: synthetic-demo-user
+  confirmedAt: '2026-09-07T12:00:00Z'
+  decisionsImmutable: true

@@ -1,0 +1,42 @@
+{
+  "id": "DEV-001",
+  "planId": "shopflow-order-fulfillment",
+  "planVersion": 2,
+  "synthetic": true,
+  "category": "contract-drift",
+  "severity": "blocker",
+  "status": "resolved_before_integration",
+  "summary": "The synthetic storefront used legacyStatus while the frozen ShopFlow contract defines orderStatus.",
+  "owner": "storefront-ui",
+  "expected": "The storefront serializes orderStatus with pending, reserved, deferred, and cancelled values matching the order-service contract.",
+  "actual": "Synthetic repository evidence showed the storefront request model serializing legacyStatus while the frozen API contract uses orderStatus.",
+  "impact": [
+    "The fictional UI and API could interpret the selected filter differently.",
+    "Synthetic integration tests could pass within one repository while the cross-repository contract remains incompatible."
+  ],
+  "recommendation": "Align the storefront serializer and tests to orderStatus, retain the existing presentation behavior, and verify the synthetic end-to-end request contract.",
+  "evidenceLinks": [
+    {
+      "label": "Synthetic ShopFlow project",
+      "url": "https://linear.example.invalid/shopflow/project/order-fulfillment"
+    }
+  ],
+  "evidenceSources": [
+    "output/shopflow-order-fulfillment-v2/frozen-feature.md",
+    "output/shopflow-order-fulfillment-v2/project-index.md"
+  ],
+  "evidenceRecords": [
+    {
+      "kind": "linear",
+      "locator": "shopflow-order-fulfillment",
+      "url": "https://linear.example.invalid/shopflow/project/order-fulfillment",
+      "title": "Synthetic ShopFlow order fulfillment project"
+    },
+    {
+      "kind": "local",
+      "locator": "output/shopflow-order-fulfillment-v2/frozen-feature.md",
+      "path": "output/shopflow-order-fulfillment-v2/frozen-feature.md",
+      "line": 18
+    }
+  ]
+}

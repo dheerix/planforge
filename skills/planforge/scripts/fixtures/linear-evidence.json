@@ -2,22 +2,22 @@
   "retrievedAt": "2026-09-07T12:00:00Z",
   "project": {
     "id": "00000000-0000-4000-8000-000000000001",
-    "url": "https://linear.app/shopflow-demo/project/order-fulfillment-demo-000000000001/overview",
+    "url": "https://linear.example.invalid/shopflow/project/order-fulfillment",
     "name": "ShopFlow order fulfillment (synthetic)",
     "status": "planned"
   },
   "documents": [
     {
       "id": "00000000-0000-4000-8000-000000000002",
-      "url": "https://linear.app/shopflow-demo/document/00000000-0000-4000-8000-000000000002",
+      "url": "https://linear.example.invalid/shopflow/document/order-fulfillment-plan",
       "title": "Synthetic order fulfillment frozen feature"
     }
   ],
   "issues": [
     {
       "id": "issue-demo-101",
-      "identifier": "DEMO-101",
-      "url": "https://linear.app/shopflow-demo/issue/DEMO-101",
+      "identifier": "SHOP-103",
+      "url": "https://linear.example.invalid/shopflow/issue/SHOP-103",
       "title": "Wire order status to the canonical contract",
       "status": "In Progress"
     }
@@ -25,7 +25,7 @@
   "comments": [
     {
       "id": "comment-1",
-      "url": "https://linear.app/shopflow-demo/issue/DEMO-101#comment-1",
+      "url": "https://linear.example.invalid/shopflow/issue/SHOP-103#comment-1",
       "body": "Existing UI request model uses legacyStatus."
     }
   ]

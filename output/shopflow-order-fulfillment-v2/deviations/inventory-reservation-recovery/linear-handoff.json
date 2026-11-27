@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "status": "ready_for_user_review",
+  "action": "copy_comment_to_linear",
+  "plan": {
+    "planId": "shopflow-order-fulfillment",
+    "planVersion": 2
+  },
+  "target": {
+    "system": "linear",
+    "projectId": "00000000-0000-4000-8000-000000000001",
+    "projectUrl": "https://linear.example.invalid/shopflow/project/order-fulfillment",
+    "documentId": "00000000-0000-4000-8000-000000000002"
+  },
+  "comment": {
+    "body": "## PlanForge deviation analysis\n\nPlan: shopflow-order-fulfillment v2\nCanonical plan: https://linear.example.invalid/shopflow/project/order-fulfillment\n\nPlanForge compared the frozen execution plan with the linked implementation evidence below. Linear remains the system of record; this comment is the canonical review output for these findings.\n\n**Provenance warning**\n\n- Evidence item(s) reference related plan shopflow-inventory-reservation-recovery, not the frozen plan shopflow-order-fulfillment; confirm the Linear relationship before posting.\n\n### DEV-002 — A synthetic inventory reservation was deferred without persisting the request needed for restock recovery.\n\n- Category: deferred-recovery-gap\n- Severity: blocker\n- Status: resolving\n- Owner: inventory-service\n\n**Expected**\n\nWhen stock is unavailable, the fictional reservation request remains durable and unfulfilled so a later restock event can resume it idempotently.\n\n**Actual evidence**\n\nThe synthetic pull request emits a deferred result but discards the reservation request, leaving no durable work item to recover after restock.\n\n**Impact**\n\n- The immediate deferred response works, but the fictional workflow loses the data needed for recovery.\n- A later restock event cannot reconstruct the original reservation safely.\n- The synthetic change needs a persistence and recovery path before integration.\n\n**Recommended action**\n\nPersist the fictional reservation request with a deferred state, retain its orderId idempotency key, and resume it only after an explicit restock event.\n\n**Evidence**\n\n- [Synthetic PR #205](https://github.example.invalid/shopflow/inventory-service/pull/205)\n- [Synthetic ShopFlow recovery project](https://linear.example.invalid/shopflow/project/inventory-reservation-recovery)\n",
+    "sourceAnalysis": "output/shopflow-order-fulfillment-v2/deviations/inventory-reservation-recovery/deviation-analysis.json"
+  },
+  "summary": {
+    "deviations": 1,
+    "warnings": 1
+  },
+  "postPolicy": {
+    "automaticPosting": false,
+    "requiresExplicitUserAction": true,
+    "systemOfRecord": "linear"
+  }
+}

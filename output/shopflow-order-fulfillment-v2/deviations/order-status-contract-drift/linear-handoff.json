@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "status": "ready_for_user_review",
+  "action": "copy_comment_to_linear",
+  "plan": {
+    "planId": "shopflow-order-fulfillment",
+    "planVersion": 2
+  },
+  "target": {
+    "system": "linear",
+    "projectId": "00000000-0000-4000-8000-000000000001",
+    "projectUrl": "https://linear.example.invalid/shopflow/project/order-fulfillment",
+    "documentId": "00000000-0000-4000-8000-000000000002"
+  },
+  "comment": {
+    "body": "## PlanForge deviation analysis\n\nPlan: shopflow-order-fulfillment v2\nCanonical plan: https://linear.example.invalid/shopflow/project/order-fulfillment\n\nPlanForge compared the frozen execution plan with the linked implementation evidence below. Linear remains the system of record; this comment is the canonical review output for these findings.\n\n### DEV-001 — The synthetic storefront used legacyStatus while the frozen ShopFlow contract defines orderStatus.\n\n- Category: contract-drift\n- Severity: blocker\n- Status: resolved\n- Owner: storefront-ui\n\n**Expected**\n\nThe storefront serializes orderStatus with pending, reserved, deferred, and cancelled values matching the order-service contract.\n\n**Actual evidence**\n\nSynthetic repository evidence showed the storefront request model serializing legacyStatus while the frozen API contract uses orderStatus.\n\n**Impact**\n\n- The fictional UI and API could interpret the selected filter differently.\n- Synthetic integration tests could pass within one repository while the cross-repository contract remains incompatible.\n\n**Recommended action**\n\nAlign the storefront serializer and tests to orderStatus, retain the existing presentation behavior, and verify the synthetic end-to-end request contract.\n\n**Evidence**\n\n- [Synthetic ShopFlow project](https://linear.example.invalid/shopflow/project/order-fulfillment)\n",
+    "sourceAnalysis": "output/shopflow-order-fulfillment-v2/deviations/order-status-contract-drift/deviation-analysis.json"
+  },
+  "summary": {
+    "deviations": 1,
+    "warnings": 0
+  },
+  "postPolicy": {
+    "automaticPosting": false,
+    "requiresExplicitUserAction": true,
+    "systemOfRecord": "linear"
+  }
+}

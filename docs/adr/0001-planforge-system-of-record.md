@@ -151,9 +151,9 @@ Costs and tradeoffs:
 Migration will preserve the working MVP and move the authority boundary in
 small, testable steps.
 
-- The current generated plan contract and real-world Parked Appraisal/TIAH
-  fixtures remain the compatibility baseline. Their scenario details stay in
-  fixtures, not in PlanForge Core.
+- The current generated plan contract and synthetic ShopFlow order-fulfillment
+  fixtures remain the compatibility baseline. Their fictional scenario details
+  stay in fixtures, not in PlanForge Core.
 - Existing Linear project, document, and issue identifiers become source
   references associated with a PlanForge plan rather than the plan's canonical
   identity.

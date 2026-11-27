@@ -83,7 +83,7 @@ def ticket_markdown_for(central, tickets)
   ticket_markdown = [
     "# #{central.dig('feature', 'name') || central['planId']} — Repository Tickets",
     "",
-    "Plan ID: `#{central['planId']}`  ",
+    "Plan ID: `#{central['planId']}`",
     "Plan version: `#{central['planVersion']}`",
     ""
   ]

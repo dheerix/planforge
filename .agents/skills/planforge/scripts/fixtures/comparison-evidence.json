@@ -11,8 +11,8 @@
       "actual": "The request uses legacyStatus.",
       "recommendation": "Align the request serializer to orderStatus.",
       "impact": ["The UI and API can interpret the selected filter differently."],
-      "evidenceLinks": [{"label": "Linear project", "url": "https://linear.app/shopflow-demo/project/order-fulfillment-demo-000000000001/overview"}],
-      "evidenceRecords": [{"kind": "linear", "locator": "order-fulfillment-demo-000000000001"}]
+      "evidenceLinks": [{"label": "Synthetic ShopFlow project", "url": "https://linear.example.invalid/shopflow/project/order-fulfillment"}],
+      "evidenceRecords": [{"kind": "linear", "locator": "shopflow-order-fulfillment"}]
     },
     {
       "id": "CHECK-SCOPE-001",
@@ -37,8 +37,8 @@
       "actual": "The deferred data is not persisted for later recovery.",
       "recommendation": "Persist the deferred state and activate it only after the explicit action.",
       "impact": ["The later workflow cannot safely recover the original request."],
-      "evidenceLinks": [{"label": "PR evidence", "url": "https://github.com/shopflow-example/inventory-service/pull/412"}],
-      "evidenceRecords": [{"kind": "pull_request", "locator": "PR #412", "url": "https://github.com/shopflow-example/inventory-service/pull/412"}]
+      "evidenceLinks": [{"label": "Synthetic PR evidence", "url": "https://github.example.invalid/shopflow/inventory-service/pull/205"}],
+      "evidenceRecords": [{"kind": "pull_request", "locator": "PR #205", "url": "https://github.example.invalid/shopflow/inventory-service/pull/205"}]
     }
   ]
 }
