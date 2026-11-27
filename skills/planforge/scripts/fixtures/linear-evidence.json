@@ -1,32 +1,32 @@
 {
   "retrievedAt": "2026-09-07T12:00:00Z",
   "project": {
-    "id": "3fd97447-9073-417b-8770-60ce81fe6d23",
-    "url": "https://linear.app/openlane/project/leads-parked-appraisal-signal-clarity-01b0ecc97afa/overview",
-    "name": "Leads // Parked appraisal signal clarity",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "url": "https://linear.app/shopflow-demo/project/order-fulfillment-demo-000000000001/overview",
+    "name": "ShopFlow order fulfillment (synthetic)",
     "status": "planned"
   },
   "documents": [
     {
-      "id": "ae582a65-6eaf-49c7-b707-c02400b9dd2d",
-      "url": "https://linear.app/openlane/document/ae582a65-6eaf-49c7-b707-c02400b9dd2d",
-      "title": "Parked appraisal signal frozen feature"
+      "id": "00000000-0000-4000-8000-000000000002",
+      "url": "https://linear.app/shopflow-demo/document/00000000-0000-4000-8000-000000000002",
+      "title": "Synthetic order fulfillment frozen feature"
     }
   ],
   "issues": [
     {
-      "id": "issue-dos-439",
-      "identifier": "DOS-439",
-      "url": "https://linear.app/openlane/issue/DOS-439",
-      "title": "Wire Parked inventory classification to the canonical contract",
+      "id": "issue-demo-101",
+      "identifier": "DEMO-101",
+      "url": "https://linear.app/shopflow-demo/issue/DEMO-101",
+      "title": "Wire order status to the canonical contract",
       "status": "In Progress"
     }
   ],
   "comments": [
     {
       "id": "comment-1",
-      "url": "https://linear.app/openlane/issue/DOS-439#comment-1",
-      "body": "Existing UI request model uses parkedStatus."
+      "url": "https://linear.app/shopflow-demo/issue/DEMO-101#comment-1",
+      "body": "Existing UI request model uses legacyStatus."
     }
   ]
 }
