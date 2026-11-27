@@ -3,9 +3,9 @@
   "pullRequests": [
     {
       "number": "#2236",
-      "url": "https://github.com/kar-dmp/seller-service/pull/2236",
-      "repository": "seller-service",
-      "title": "Persist and expose appraisal classification",
+      "url": "https://github.com/shopflow-example/order-service/pull/2236",
+      "repository": "order-service",
+      "title": "Persist and expose order status",
       "state": "open",
       "reviewDecision": "changes_requested",
       "checks": { "passing": 12, "failing": 1 },
